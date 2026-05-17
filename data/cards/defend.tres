@@ -1,0 +1,11 @@
+[gd_resource type="CardData" load_steps=2 format=3 uid="uid://comb02defend1"]
+
+[sub_resource type="BlockEffect" id="BlockEffect_1"]
+amount = 5
+
+[resource]
+id = "defend"
+card_name = "Defend"
+cost = 1
+description = "Gain 5 Block."
+effects = Array[CardEffect]([SubResource("BlockEffect_1")])

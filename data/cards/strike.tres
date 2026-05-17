@@ -1,0 +1,11 @@
+[gd_resource type="CardData" load_steps=2 format=3 uid="uid://comb02strike1"]
+
+[sub_resource type="DamageEffect" id="DamageEffect_1"]
+amount = 6
+
+[resource]
+id = "strike"
+card_name = "Strike"
+cost = 1
+description = "Deal 6 damage."
+effects = Array[CardEffect]([SubResource("DamageEffect_1")])
