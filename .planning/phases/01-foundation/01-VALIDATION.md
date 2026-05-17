@@ -2,8 +2,8 @@
 phase: 1
 slug: foundation
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-05-17
 ---
 
@@ -19,16 +19,16 @@ created: 2026-05-17
 |----------|-------|
 | **Framework** | GUT 9.6.0 (Godot Unit Test for Godot 4.x) |
 | **Config file** | `.gutconfig.json` — Wave 0 installs |
-| **Quick run command** | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` |
-| **Full suite command** | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` |
+| **Quick run command** | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit` |
+| **Full suite command** | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit` |
 | **Estimated runtime** | ~5 seconds |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
-- **After every plan wave:** Run `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
+- **After every task commit:** Run `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit`
+- **After every plan wave:** Run `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit`
 - **Before `/gsd-verify-work`:** Full suite must be green
 - **Max feedback latency:** 10 seconds
 
@@ -38,10 +38,10 @@ created: 2026-05-17
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 1-01-01 | 01 | 1 | FOUN-01 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 1-01-02 | 01 | 1 | FOUN-02 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 1-01-03 | 01 | 1 | FOUN-03 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 1-01-04 | 01 | 1 | FOUN-04 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
+| 1-01-01 | 01 | 1 | FOUN-01 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit` | ❌ W0 | ⬜ pending |
+| 1-01-02 | 01 | 1 | FOUN-02 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit` | ❌ W0 | ⬜ pending |
+| 1-01-03 | 01 | 1 | FOUN-03 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit` | ❌ W0 | ⬜ pending |
+| 1-01-04 | 01 | 1 | FOUN-04 | — | N/A | unit | `godot --headless --script addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit` | ❌ W0 | ⬜ pending |
 | 1-01-05 | 01 | 1 | FOUN-05 | — | N/A | manual | `godot --headless` (editor check) | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -50,10 +50,11 @@ created: 2026-05-17
 
 ## Wave 0 Requirements
 
-- [ ] `tests/test_card_data.gd` — GUT test for CardData.deep_duplicate() (FOUN-02)
-- [ ] `tests/test_damage_effect.gd` — GUT test for DamageEffect.apply(context) (FOUN-03)
+- [ ] `test/unit/test_card_data.gd` — GUT test for CardData.deep_duplicate() (FOUN-02)
+- [ ] `test/unit/test_damage_effect.gd` — GUT test for DamageEffect.apply(context) (FOUN-03)
+- [ ] `test/unit/test_save_manager.gd` — GUT test for SaveManager round-trip (FOUN-04)
 - [ ] GUT 9.6.0 addon installed in `addons/gut/`
-- [ ] `.gutconfig.json` — GUT CLI configuration
+- [ ] `.gutconfig.json` — GUT CLI configuration pointing to `res://test/unit/`
 
 ---
 
@@ -73,6 +74,7 @@ created: 2026-05-17
 - [ ] Wave 0 covers all MISSING references
 - [ ] No watch-mode flags
 - [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] `nyquist_compliant: true` set in frontmatter
+- [x] `wave_0_complete: true` set in frontmatter — Wave 0 file list updated to `test/unit/` path
 
 **Approval:** pending

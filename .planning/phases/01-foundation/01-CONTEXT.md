@@ -27,7 +27,7 @@ The Godot 4 project skeleton is created from scratch and verified to be stable: 
 ### Godot Project Scaffolding
 - **D-08:** Phase 1 **creates the full Godot project from scratch** — generates project.godot, complete folder structure (scenes/, scripts/autoloads/, scripts/resources/, assets/), .gitignore, and registers all 6 autoloads in project.godot.
 - **D-09:** Target **Godot 4.4** (stable). project.godot's `config/features` array targets 4.4. CLAUDE.md research is based on 4.4+.
-- **D-10:** **GUT addon installed in Phase 1** (in `addons/gut/`). Phase 1 includes the 2 GUT tests from success criteria (CardData.deep_duplicate() and DamageEffect.apply()). GUT project settings registered in project.godot.
+- **D-10:** **GUT addon installed in Phase 1** (in `addons/gut/`). Phase 1 includes 3 GUT tests: CardData.deep_duplicate(), DamageEffect.apply(), and SaveManager round-trip save/load (required by ROADMAP.md Success Criterion 4). GUT project settings registered in project.godot.
 
 ### Save Schema
 - **D-11:** RunData schema is **forward-compatible** — commits to all fields Phase 2–6 will need now: `hp: int`, `max_hp: int`, `gold: int`, `floor: int`, `deck: Array[String]` (card IDs), `relics: Array[String]` (relic IDs), `dungeon_seed: int`, `status_effects: Dictionary`. All default to safe values.

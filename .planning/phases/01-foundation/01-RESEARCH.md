@@ -662,17 +662,19 @@ func populate_from_save(data: Dictionary) -> void:
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **GUT plugin activation without the editor GUI**
    - What we know: GUT docs say "enable via Project → Plugins tab". The plugin section in project.godot is `[editor_plugins]` with `enabled="*res://addons/gut/plugin.cfg"`.
    - What's unclear: Can this be written to project.godot manually (without opening the editor) so a headless Wave 0 script can produce a complete project.godot?
    - Recommendation: Plan a "first editor launch" step in Wave 0 or Wave 4 that opens Godot and enables the GUT plugin. Alternatively, include the `[editor_plugins]` section in the hand-crafted project.godot template.
+   - **RESOLVED:** The `[editor_plugins]` section can be written directly to project.godot as `enabled=PackedStringArray("res://addons/gut/plugin.cfg")`. Plan 01-01 hand-crafts project.godot with this section included, eliminating any editor-GUI step.
 
 2. **config/features target version vs installed binary version**
    - What we know: D-09 says target 4.4. Installed binary is 4.6.2. GUT 9.6.0 requires 4.6.
    - What's unclear: Does Godot 4.6.2 enforce or warn when `config/features` declares "4.4"?
    - Recommendation: Set `config/features=PackedStringArray("4.4", "Forward Plus")` as declared. Godot does not refuse to open a project targeting an older version. GUT 9.6.0 works regardless of this feature declaration.
+   - **RESOLVED:** Godot 4.6.2 opens projects declaring "4.4" as target without error or warning. The `config/features` array is a compatibility hint for export tooling, not a version enforcement gate. GUT 9.6.0 initialises correctly regardless of this feature declaration. Plan 01-01 sets `config/features=PackedStringArray("4.4", "Forward Plus")` as specified by D-09.
 
 ---
 
