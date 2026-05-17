@@ -1,0 +1,22 @@
+# Godot 4 generated files
+.godot/
+
+# Godot 4 import files
+*.import
+*.uid
+
+# Export artifacts
+export/
+*.pck
+*.apk
+*.aab
+*.ipa
+
+# macOS metadata
+.DS_Store
+
+# Editor user-specific settings
+.mono/
+
+# GUT test output
+.gut_report/
