@@ -41,7 +41,7 @@ Plans:
 - [x] 01-04-PLAN.md — Card Resource model: CardData, CardEffect (abstract), DamageEffect (concrete example)
 - [x] 01-05-PLAN.md — Save schema GUT test: full round-trip verification for SaveManager
 - [x] 01-06-PLAN.md — TileMapLayer test scene (FOUN-05 grep gate + human verify)
-- [ ] 01-07-PLAN.md — GUT unit tests: test_card_data.gd + test_damage_effect.gd + full suite run
+- [x] 01-07-PLAN.md — GUT unit tests: test_card_data.gd + test_damage_effect.gd + full suite run
 
 ### Phase 2: Card Combat Sandbox
 **Goal**: A playable card combat loop exists in isolation — player can draw cards, spend energy, play cards against a stub enemy, and the turn sequence advances correctly through an explicit FSM. The loop is validated as fun by external players before the dungeon is built.
