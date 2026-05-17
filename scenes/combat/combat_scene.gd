@@ -266,9 +266,9 @@ func _handle_card_click(card_data: CardData) -> void:
 	## Check if combat ended due to a damage effect.
 	_check_combat_end()
 
-	## Return to PLAYER_TURN if combat has not ended (no re-draw on card play).
+	## Return to PLAYER_TURN without redrawing cards (draw only happens at turn start).
 	if state != State.COMBAT_END:
-		_set_state(State.PLAYER_TURN)
+		_resume_player_turn()
 
 # ---------------------------------------------------------------------------
 # Draw / Discard cycle (COMB-03)
@@ -481,6 +481,18 @@ func _spawn_card_ui(card_data: CardData) -> void:
 		hand_area.add_child(card_ui)
 	## Update playability state immediately after adding to tree.
 	card_ui.set_playable(current_energy >= card_data.cost)
+
+## Returns to PLAYER_TURN after a card play without drawing new cards.
+## _start_player_turn() draws 5 cards and is only called at the START of a new turn
+## (after STATUS_PHASE). This method just re-enables controls and updates UI.
+func _resume_player_turn() -> void:
+	state = State.PLAYER_TURN
+	if end_turn_button != null:
+		end_turn_button.disabled = false
+		if not end_turn_button.pressed.is_connected(_on_end_turn_pressed):
+			end_turn_button.pressed.connect(_on_end_turn_pressed)
+	_update_ui()
+	_update_hand_playability()
 
 ## Receives card_clicked signal from CardUI; guards on PLAYER_TURN (T-02-06-02).
 func _on_card_clicked(card_data: CardData) -> void:
