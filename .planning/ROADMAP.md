@@ -33,7 +33,15 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A CardEffect subclass can be instantiated and its `apply(context)` method called without error — one concrete effect type (DamageEffect) exists as a working example
   4. The two-file save schema (run.tres / meta.tres) is defined and SaveManager stubs can write and read back a minimal RunData object without corruption
   5. A TileMapLayer node renders a test tile map in-editor; no deprecated TileMap node is used anywhere in the project
-**Plans**: TBD
+**Plans**: 7 plans
+Plans:
+- [ ] 01-01-PLAN.md — Project scaffold: project.godot, autoload registration, .gitignore, .gutconfig.json
+- [ ] 01-02-PLAN.md — GUT 9.6.0 addon install (addons/gut/)
+- [ ] 01-03-PLAN.md — All 6 autoload stubs: Events, GameState, RunData, MetaData, SaveManager, CardRegistry
+- [ ] 01-04-PLAN.md — Card Resource model: CardData, CardEffect (abstract), DamageEffect (concrete example)
+- [ ] 01-05-PLAN.md — Save schema GUT test: full round-trip verification for SaveManager
+- [ ] 01-06-PLAN.md — TileMapLayer test scene (FOUN-05 grep gate + human verify)
+- [ ] 01-07-PLAN.md — GUT unit tests: test_card_data.gd + test_damage_effect.gd + full suite run
 
 ### Phase 2: Card Combat Sandbox
 **Goal**: A playable card combat loop exists in isolation — player can draw cards, spend energy, play cards against a stub enemy, and the turn sequence advances correctly through an explicit FSM. The loop is validated as fun by external players before the dungeon is built.
@@ -126,7 +134,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/7 | Not started | - |
 | 2. Card Combat Sandbox | 0/TBD | Not started | - |
 | 3. Enemy System and Dungeon | 0/TBD | Not started | - |
 | 4. Economy and Relics | 0/TBD | Not started | - |
