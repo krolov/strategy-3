@@ -182,11 +182,13 @@ func _start_combat() -> void:
 
 ## The single gatekeeper for all state changes.
 ## State variable is ONLY assigned here — never outside this function.
-func _set_state(new_state: State) -> void:
+## skip_draw: only meaningful for State.PLAYER_TURN; when true, skips block/energy reset
+## and card draw (mid-turn resume after a card play — not a genuine new turn).
+func _set_state(new_state: State, skip_draw: bool = false) -> void:
 	state = new_state
 	match state:
 		State.PLAYER_TURN:
-			_start_player_turn()
+			_start_player_turn(skip_draw)
 		State.CARD_RESOLVE:
 			pass  # Transition only; resolution is synchronous in _handle_card_click().
 		State.ENEMY_INTENT:
@@ -202,21 +204,23 @@ func _set_state(new_state: State) -> void:
 # PLAYER_TURN
 # ---------------------------------------------------------------------------
 
-func _start_player_turn() -> void:
-	## D-10/D-11: Block resets at the START of the player's own turn (not in STATUS_PHASE).
-	player_entity.status_effects["block"] = 0
+## skip_draw=false is the normal turn-start path (block reset, energy reset, draw 5 cards).
+## skip_draw=true is the mid-turn resume path (after a card play): skips reset and draw,
+## only re-enables controls and refreshes UI. Use _set_state(State.PLAYER_TURN) for both paths.
+func _start_player_turn(skip_draw: bool = false) -> void:
+	if not skip_draw:
+		## D-10/D-11: Block resets at the START of the player's own turn (not in STATUS_PHASE).
+		player_entity.status_effects["block"] = 0
 
-	## D-06: Energy refills fully each turn; unused energy burns.
-	current_energy = max_energy
+		## D-06: Energy refills fully each turn; unused energy burns.
+		current_energy = max_energy
 
-	## D-05: Draw 5 cards at turn start.
-	_draw_cards(5)
+		## D-05: Draw 5 cards at turn start.
+		_draw_cards(5)
 
 	## Re-enable controls (Pitfall 3: button must be enabled only in PLAYER_TURN).
 	if end_turn_button != null:
 		end_turn_button.disabled = false
-		if not end_turn_button.pressed.is_connected(_on_end_turn_pressed):
-			end_turn_button.pressed.connect(_on_end_turn_pressed)
 
 	_update_ui()
 	_update_hand_playability()
@@ -267,8 +271,9 @@ func _handle_card_click(card_data: CardData) -> void:
 	_check_combat_end()
 
 	## Return to PLAYER_TURN without redrawing cards (draw only happens at turn start).
+	## skip_draw=true skips block/energy reset and card draw — mid-turn resume only.
 	if state != State.COMBAT_END:
-		_resume_player_turn()
+		_set_state(State.PLAYER_TURN, true)
 
 # ---------------------------------------------------------------------------
 # Draw / Discard cycle (COMB-03)
@@ -482,18 +487,6 @@ func _spawn_card_ui(card_data: CardData) -> void:
 		hand_area.add_child(card_ui)
 	## Update playability state immediately after adding to tree.
 	card_ui.set_playable(current_energy >= card_data.cost)
-
-## Returns to PLAYER_TURN after a card play without drawing new cards.
-## _start_player_turn() draws 5 cards and is only called at the START of a new turn
-## (after STATUS_PHASE). This method just re-enables controls and updates UI.
-func _resume_player_turn() -> void:
-	state = State.PLAYER_TURN
-	if end_turn_button != null:
-		end_turn_button.disabled = false
-		if not end_turn_button.pressed.is_connected(_on_end_turn_pressed):
-			end_turn_button.pressed.connect(_on_end_turn_pressed)
-	_update_ui()
-	_update_hand_playability()
 
 ## Receives card_clicked signal from CardUI; guards on PLAYER_TURN (T-02-06-02).
 func _on_card_clicked(card_data: CardData) -> void:
