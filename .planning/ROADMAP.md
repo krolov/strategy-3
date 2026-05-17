@@ -55,10 +55,10 @@ Plans:
   5. All 4 status effects (Strength, Weakness, Vulnerability, Block) apply, stack by counter, and expire correctly; Block resets at turn start
 **Plans**: 6 plans
 Plans:
-- [ ] 02-01-PLAN.md — CardEffect subclasses: BlockEffect, StrengthEffect, WeaknessEffect, VulnerabilityEffect
-- [ ] 02-02-PLAN.md — EnemyData Resource + CombatLogic helper + strike.tres + defend.tres + CardRegistry._ready()
+- [x] 02-01-PLAN.md — CardEffect subclasses: BlockEffect, StrengthEffect, WeaknessEffect, VulnerabilityEffect
+- [x] 02-02-PLAN.md — EnemyData Resource + CombatLogic helper + strike.tres + defend.tres + CardRegistry._ready()
 - [ ] 02-03-PLAN.md — GUT unit tests: test_combat_logic.gd + test_card_resources.gd
-- [ ] 02-04-PLAN.md — CardUI component: card_ui.tscn + card_ui.gd
+- [x] 02-04-PLAN.md — CardUI component: card_ui.tscn + card_ui.gd
 - [ ] 02-05-PLAN.md — CombatScene FSM: combat_scene.gd full battle loop + test_combat_fsm.gd
 - [ ] 02-06-PLAN.md — Combat scene assembly: combat_scene.tscn UI layout + wiring + D-12 fun gate
 **UI hint**: yes
