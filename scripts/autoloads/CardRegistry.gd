@@ -1,9 +1,17 @@
 extends Node
 
 ## Card lookup by ID. Callers must null-check the return value.
-## In Phase 1 this is a stub — no .tres files exist yet.
+## Phase 2 adds _ready() to preload strike.tres and defend.tres.
 ## Phase 8 calls register_card() for each card .tres at boot.
 var _cards: Dictionary = {}  # id -> CardData
+
+func _ready() -> void:
+	## Preload and register Phase 2 test deck cards at boot.
+	## Phase 8 will expand this list to all 20-30 cards.
+	var strike: CardData = preload("res://data/cards/strike.tres")
+	register_card(strike)
+	var defend: CardData = preload("res://data/cards/defend.tres")
+	register_card(defend)
 
 func register_card(card: CardData) -> void:
 	_cards[card.id] = card
