@@ -25,12 +25,15 @@ func reset_for_new_run(starting_hp: int = 80) -> void:
 
 ## Populates fields from a saved Dictionary. Uses .get(key, default) for forward-compatibility:
 ## missing keys (from older saves) silently take the default rather than crashing.
+##
+## NOTE: file.get_var() returns untyped Arrays — assign() is required to convert them
+## to the typed Array[String] fields. Without assign(), GDScript raises a type error at runtime.
 func populate_from_save(data: Dictionary) -> void:
 	hp = data.get("hp", max_hp)
 	max_hp = data.get("max_hp", 80)
 	gold = data.get("gold", 0)
 	floor = data.get("floor", 1)
-	deck = data.get("deck", [])
-	relics = data.get("relics", [])
+	deck.assign(data.get("deck", []))
+	relics.assign(data.get("relics", []))
 	dungeon_seed = data.get("dungeon_seed", 0)
 	status_effects = data.get("status_effects", {})
