@@ -396,10 +396,11 @@ func _execute_enemy_turn() -> void:
 # ---------------------------------------------------------------------------
 
 func _run_status_phase() -> void:
-	## D-11: Decrement weakness, vulnerability, strength by 1 (min 0) for BOTH entities.
+	## D-11: Weakness and Vulnerability decay by 1 per turn (min 0) for BOTH entities.
+	## Strength is a permanent buff (D-10) — NOT decremented here.
 	## Block is NOT touched here — it resets at turn start, not STATUS_PHASE.
 	for entity in [player_entity, enemy_entity]:
-		for key in ["weakness", "vulnerability", "strength"]:
+		for key in ["weakness", "vulnerability"]:
 			entity.status_effects[key] = maxi(0, entity.status_effects.get(key, 0) - 1)
 
 	_check_combat_end()
