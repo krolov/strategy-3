@@ -20,7 +20,7 @@
 - **D-07:** DamageEffect is the required working example. amount: int exported; apply() calls context.target.take_damage(amount).
 - **D-08:** Phase 1 creates the full Godot project from scratch: project.godot, folder structure, .gitignore, all 6 autoloads registered.
 - **D-09:** Target Godot 4.4 in project.godot config/features. Engine binary is 4.6.2 (see Environment Availability).
-- **D-10:** GUT addon installed in Phase 1. Phase 1 includes 2 GUT tests: CardData.duplicate(true) and DamageEffect.apply().
+- **D-10:** GUT addon installed in Phase 1. Phase 1 includes 3 GUT tests: CardData.deep_duplicate(), DamageEffect.apply(), and SaveManager round-trip save/load (required by ROADMAP.md Success Criterion 4).
 - **D-11:** RunData schema is forward-compatible: hp, max_hp, gold, floor, deck (Array[String]), relics (Array[String]), dungeon_seed, status_effects (Dictionary).
 - **D-12:** Cards and relics stored as IDs (strings) in save files. CardRegistry.get_card(id).duplicate(true) reconstitutes the deck on load.
 - **D-13:** Save paths: user://run.sav and user://meta.sav. FileAccess.store_var() / get_var().
