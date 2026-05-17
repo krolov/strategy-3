@@ -56,19 +56,3 @@ func test_status_phase_does_not_touch_block() -> void:
 	_run_status_phase_on(entity)
 	assert_eq(entity.status_effects["block"], 7, "Block must NOT be decremented in STATUS_PHASE (D-11)")
 
-# ---------------------------------------------------------------------------
-# Block absorption via CombatLogic (COMB-05)
-# ---------------------------------------------------------------------------
-
-func test_combat_logic_damage_with_entity_block_absorption() -> void:
-	## Integration: CombatLogic.apply_damage_to with block > damage
-	var entity := {"hp": 40, "max_hp": 40, "status_effects": _make_status(5)}
-	CombatLogic.apply_damage_to(entity, 3)
-	assert_eq(entity["hp"], 40, "HP must be unchanged when block absorbs all 3 damage")
-	assert_eq(entity.status_effects["block"], 2, "Block must decrease from 5 to 2")
-
-func test_combat_logic_damage_with_entity_hp_reduction() -> void:
-	var entity := {"hp": 40, "max_hp": 40, "status_effects": _make_status(2)}
-	CombatLogic.apply_damage_to(entity, 8)
-	assert_eq(entity["hp"], 34, "HP must decrease by (8-2) = 6")
-	assert_eq(entity.status_effects["block"], 0, "Block must be 0 after being exceeded")

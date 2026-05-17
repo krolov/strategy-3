@@ -19,15 +19,6 @@ static func calculate_damage(base: int, attacker: Dictionary, defender: Dictiona
 		dmg = ceil(dmg * 1.5)
 	return int(dmg)
 
-## Applies `amount` damage to `target`, subtracting Block first.
-## Block decrements by the absorbed portion (not reset — reset is handled at turn start).
-## HP floors at 0 (cannot go negative).
-static func apply_damage_to(target: Dictionary, amount: int) -> void:
-	var block: int = target.status_effects.get("block", 0)
-	var absorbed: int = mini(block, amount)
-	target.status_effects["block"] = block - absorbed
-	target["hp"] = maxi(0, target["hp"] - (amount - absorbed))
-
 ## Builds a shuffled draw pile from deck IDs using a seeded RNG.
 ## CLAUDE.md §Do Not Use Godot's Built-In Random Without Seeding:
 ##   Array.shuffle() uses global unseeded RNG. Use Fisher-Yates with seeded rng instead.

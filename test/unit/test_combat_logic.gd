@@ -102,41 +102,6 @@ func test_calculate_damage_strength_and_weakness() -> void:
 	assert_eq(result, 6, "Strength 2 then Weakness: floor((6+2)*0.75)=6")
 
 # ---------------------------------------------------------------------------
-# CombatLogic.apply_damage_to
-# ---------------------------------------------------------------------------
-
-func test_apply_damage_no_block_reduces_hp() -> void:
-	var target := _make_entity(40, 0)  # no block
-	CombatLogic.apply_damage_to(target, 10)
-	assert_eq(target["hp"], 30, "10 damage, no block: hp 40→30")
-
-func test_apply_damage_block_absorbs_partial() -> void:
-	var target := _make_entity(40, 3)  # 3 block
-	CombatLogic.apply_damage_to(target, 7)
-	# absorbed=3, damage to hp=4
-	assert_eq(target["hp"], 36, "Block 3 absorbs 3 of 7 dmg: hp=36")
-	assert_eq(target["status_effects"]["block"], 0, "Block fully consumed: block=0")
-
-func test_apply_damage_block_absorbs_full_damage() -> void:
-	var target := _make_entity(40, 10)  # 10 block
-	CombatLogic.apply_damage_to(target, 4)
-	assert_eq(target["hp"], 40, "Block 10 absorbs all 4 dmg: hp unchanged")
-	assert_eq(target["status_effects"]["block"], 6, "Remaining block=6 (10-4)")
-
-func test_apply_damage_hp_floors_at_zero() -> void:
-	var target := _make_entity(5, 0)  # 5 hp, no block
-	CombatLogic.apply_damage_to(target, 100)
-	assert_eq(target["hp"], 0, "HP cannot go below 0")
-
-func test_apply_damage_block_decrements_by_absorbed_not_reset() -> void:
-	## Block=8, damage=3 → absorbed=3, block remainder=5 (not reset to 0)
-	var target := _make_entity(40, 8)
-	CombatLogic.apply_damage_to(target, 3)
-	assert_eq(target["status_effects"]["block"], 5,
-		"Block must decrement by absorbed amount (8-3=5), not reset to 0")
-	assert_eq(target["hp"], 40, "HP untouched when block fully covers damage")
-
-# ---------------------------------------------------------------------------
 # CombatLogic.build_draw_pile
 # ---------------------------------------------------------------------------
 
