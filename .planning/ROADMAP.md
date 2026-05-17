@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Project scaffold: project.godot, autoload registration, .gitignore, .gutconfig.json
 - [x] 01-02-PLAN.md — GUT 9.6.0 addon install (addons/gut/)
-- [ ] 01-03-PLAN.md — All 6 autoload stubs: Events, GameState, RunData, MetaData, SaveManager, CardRegistry
+- [x] 01-03-PLAN.md — All 6 autoload stubs: Events, GameState, RunData, MetaData, SaveManager, CardRegistry
 - [ ] 01-04-PLAN.md — Card Resource model: CardData, CardEffect (abstract), DamageEffect (concrete example)
 - [ ] 01-05-PLAN.md — Save schema GUT test: full round-trip verification for SaveManager
 - [ ] 01-06-PLAN.md — TileMapLayer test scene (FOUN-05 grep gate + human verify)
