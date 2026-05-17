@@ -573,22 +573,25 @@ A1 is a Godot API detail; the seeded Fisher-Yates workaround in Code Examples el
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **CombatScene static method access for GUT tests**
    - What we know: `_calculate_damage()` is a pure function; ideal for unit testing
    - What's unclear: GUT testing static methods on a scene script requires either extracting to a standalone .gd or using GUT's `partial_double()` — the exact approach depends on whether `CombatScene` extends Control (needs scene tree) or can be instantiated headlessly
    - Recommendation: Extract `_calculate_damage()` and deck cycle math to a standalone `CombatLogic.gd` helper script that does not extend Node — makes unit testing trivial without scene tree
+   - RESOLVED: CombatLogic.gd created as RefCounted (not Node); Plans 02-02 and 02-03 implement and test it headlessly.
 
 2. **Entity representation: Dictionary vs. inner class vs. Node**
    - What we know: guladam uses Nodes for entities (player.gd extends Node2D); CONTEXT.md says entity stats can be a Dictionary on CombatScene
    - What's unclear: Whether player/enemy should be standalone scripts (cleaner API, type safety) or Dictionary literals (minimal setup, no extra files)
    - Recommendation: Use a lightweight `CombatEntity` inner class inside `CombatScene.gd` — gets type checking, avoids extra files, stays out of scene tree
+   - RESOLVED: CombatEntity implemented as inner class in combat_scene.gd (Plan 05, Task 1).
 
 3. **ENEMY_INTENT state timing**
    - What we know: UI-SPEC says intent display appears at ENEMY_INTENT state; enemy executes in ENEMY_TURN
    - What's unclear: How long ENEMY_INTENT stays visible (should player be able to "read" it)
    - Recommendation: 0.8s delay via `get_tree().create_timer(0.8).timeout` with bind_node safety, then auto-transition to ENEMY_TURN. No user input required.
+   - RESOLVED: 0.8s timer with CONNECT_ONE_SHOT used in _show_enemy_intent() (Plan 05, Task 1); no await.
 
 ---
 

@@ -19,16 +19,16 @@ created: 2026-05-17
 |----------|-------|
 | **Framework** | GUT v9.x (Godot Unit Test for Godot 4) |
 | **Config file** | `.gutconfig.json` (Wave 0 installs if absent) |
-| **Quick run command** | `gut -gdir=res://tests -gexit` |
-| **Full suite command** | `gut -gdir=res://tests -gexit -glog=2` |
+| **Quick run command** | `gut -gdir=res://test/unit/ -gexit` |
+| **Full suite command** | `gut -gdir=res://test/unit/ -gexit -glog=2` |
 | **Estimated runtime** | ~10 seconds |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `gut -gdir=res://tests -gexit`
-- **After every plan wave:** Run `gut -gdir=res://tests -gexit -glog=2`
+- **After every task commit:** Run `gut -gdir=res://test/unit/ -gexit`
+- **After every plan wave:** Run `gut -gdir=res://test/unit/ -gexit -glog=2`
 - **Before `/gsd-verify-work`:** Full suite must be green
 - **Max feedback latency:** 10 seconds
 
@@ -38,14 +38,14 @@ created: 2026-05-17
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 02-01-01 | 01 | 1 | COMB-01 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-01-02 | 01 | 1 | COMB-02 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-01-03 | 01 | 1 | COMB-03 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-02-01 | 02 | 2 | COMB-04 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-02-02 | 02 | 2 | COMB-05 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-03-01 | 03 | 2 | COMB-06 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-04-01 | 04 | 3 | COMB-07 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
-| 02-04-02 | 04 | 3 | CARD-02 | — | N/A | unit | `gut -gdir=res://tests -gexit` | ❌ W0 | ⬜ pending |
+| 02-01-01 | 01 | 1 | COMB-01 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-01-02 | 01 | 1 | COMB-02 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-01-03 | 01 | 1 | COMB-03 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-02-01 | 02 | 2 | COMB-04 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-02-02 | 02 | 2 | COMB-05 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-03-01 | 03 | 2 | COMB-06 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-04-01 | 04 | 3 | COMB-07 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
+| 02-04-02 | 04 | 3 | CARD-02 | — | N/A | unit | `gut -gdir=res://test/unit/ -gexit` | ❌ W0 | ⬜ pending |
 | 02-05-01 | 05 | 3 | UI-02 | — | N/A | manual | Visual inspection in Godot editor | — | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -54,9 +54,9 @@ created: 2026-05-17
 
 ## Wave 0 Requirements
 
-- [ ] `tests/test_combat_logic.gd` — stubs for COMB-01, COMB-02, COMB-03, COMB-05, COMB-07
-- [ ] `tests/test_deck.gd` — stubs for COMB-03 (draw/discard cycle)
-- [ ] `tests/test_status_effects.gd` — stubs for COMB-07 (Strength, Weakness, Vulnerability, Block)
+- [ ] `test/unit/test_combat_logic.gd` — stubs for COMB-01, COMB-02, COMB-03, COMB-05, COMB-07
+- [ ] `test/unit/test_deck.gd` — stubs for COMB-03 (draw/discard cycle)
+- [ ] `test/unit/test_status_effects.gd` — stubs for COMB-07 (Strength, Weakness, Vulnerability, Block)
 - [ ] GUT v9.x installed via Asset Library if not already present
 
 *If GUT already installed from Phase 1: "Existing infrastructure covers all phase requirements."*
