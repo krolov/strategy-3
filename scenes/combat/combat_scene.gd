@@ -353,6 +353,9 @@ func _show_enemy_intent() -> void:
 	timer.timeout.connect(_on_intent_timer_timeout, CONNECT_ONE_SHOT)
 
 func _on_intent_timer_timeout() -> void:
+	## Guard: node may have been freed if the scene exited while the timer was pending.
+	if not is_instance_valid(self):
+		return
 	## Guard: scene may have been restarted by the time this fires.
 	if state == State.ENEMY_INTENT:
 		_set_state(State.ENEMY_TURN)
@@ -451,6 +454,9 @@ func _end_combat() -> void:
 	timer.timeout.connect(_on_restart_timer_timeout, CONNECT_ONE_SHOT)
 
 func _on_restart_timer_timeout() -> void:
+	## Guard: node may have been freed if the scene exited while the timer was pending.
+	if not is_instance_valid(self):
+		return
 	get_tree().reload_current_scene()
 
 # ---------------------------------------------------------------------------
