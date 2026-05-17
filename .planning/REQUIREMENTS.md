@@ -113,59 +113,67 @@
 
 ## Traceability
 
-*Заполняется при создании roadmap*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUN-01 | — | Pending |
-| FOUN-02 | — | Pending |
-| FOUN-03 | — | Pending |
-| FOUN-04 | — | Pending |
-| FOUN-05 | — | Pending |
-| COMB-01 | — | Pending |
-| COMB-02 | — | Pending |
-| COMB-03 | — | Pending |
-| COMB-04 | — | Pending |
-| COMB-05 | — | Pending |
-| COMB-06 | — | Pending |
-| COMB-07 | — | Pending |
-| COMB-08 | — | Pending |
-| COMB-09 | — | Pending |
-| CARD-01 | — | Pending |
-| CARD-02 | — | Pending |
-| CARD-03 | — | Pending |
-| CARD-04 | — | Pending |
-| CARD-05 | — | Pending |
-| CARD-06 | — | Pending |
-| DUNG-01 | — | Pending |
-| DUNG-02 | — | Pending |
-| DUNG-03 | — | Pending |
-| DUNG-04 | — | Pending |
-| DUNG-05 | — | Pending |
-| DUNG-06 | — | Pending |
-| ECON-01 | — | Pending |
-| ECON-02 | — | Pending |
-| ECON-03 | — | Pending |
-| RELI-01 | — | Pending |
-| RELI-02 | — | Pending |
-| RELI-03 | — | Pending |
-| META-01 | — | Pending |
-| META-02 | — | Pending |
-| META-03 | — | Pending |
-| META-04 | — | Pending |
-| META-05 | — | Pending |
-| META-06 | — | Pending |
-| UI-01 | — | Pending |
-| UI-02 | — | Pending |
-| UI-03 | — | Pending |
-| UI-04 | — | Pending |
-| UI-05 | — | Pending |
+| FOUN-01 | Phase 1 | Pending |
+| FOUN-02 | Phase 1 | Pending |
+| FOUN-03 | Phase 1 | Pending |
+| FOUN-04 | Phase 1 | Pending |
+| FOUN-05 | Phase 1 | Pending |
+| COMB-01 | Phase 2 | Pending |
+| COMB-02 | Phase 2 | Pending |
+| COMB-03 | Phase 2 | Pending |
+| COMB-04 | Phase 2 | Pending |
+| COMB-05 | Phase 2 | Pending |
+| COMB-06 | Phase 2 | Pending |
+| COMB-07 | Phase 2 | Pending |
+| COMB-08 | Phase 3 | Pending |
+| COMB-09 | Phase 3 | Pending |
+| CARD-01 | Phase 8 | Pending |
+| CARD-02 | Phase 2 | Pending |
+| CARD-03 | Phase 4 | Pending |
+| CARD-04 | Phase 4 | Pending |
+| CARD-05 | Phase 5 | Pending |
+| CARD-06 | Phase 5 | Pending |
+| DUNG-01 | Phase 3 | Pending |
+| DUNG-02 | Phase 3 | Pending |
+| DUNG-03 | Phase 3 | Pending |
+| DUNG-04 | Phase 3 | Pending |
+| DUNG-05 | Phase 3 | Pending |
+| DUNG-06 | Phase 3 | Pending |
+| ECON-01 | Phase 4 | Pending |
+| ECON-02 | Phase 4 | Pending |
+| ECON-03 | Phase 4 | Pending |
+| RELI-01 | Phase 4 | Pending |
+| RELI-02 | Phase 4 | Pending |
+| RELI-03 | Phase 4 | Pending |
+| META-01 | Phase 6 | Pending |
+| META-02 | Phase 6 | Pending |
+| META-03 | Phase 6 | Pending |
+| META-04 | Phase 6 | Pending |
+| META-05 | Phase 6 | Pending |
+| META-06 | Phase 6 | Pending |
+| UI-01 | Phase 7 | Pending |
+| UI-02 | Phase 2 | Pending |
+| UI-03 | Phase 3 | Pending |
+| UI-04 | Phase 4 | Pending |
+| UI-05 | Phase 7 | Pending |
 
 **Coverage:**
 - v1 requirements: 43 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 43 ⚠️
+- Mapped to phases: 43
+- Unmapped: 0
+
+**Phase breakdown:**
+- Phase 1 (Foundation): FOUN-01, FOUN-02, FOUN-03, FOUN-04, FOUN-05 (5 requirements)
+- Phase 2 (Card Combat Sandbox): COMB-01, COMB-02, COMB-03, COMB-04, COMB-05, COMB-06, COMB-07, CARD-02, UI-02 (9 requirements)
+- Phase 3 (Enemy System and Dungeon): COMB-08, COMB-09, DUNG-01, DUNG-02, DUNG-03, DUNG-04, DUNG-05, DUNG-06, UI-03 (9 requirements)
+- Phase 4 (Economy and Relics): ECON-01, ECON-02, ECON-03, RELI-01, RELI-02, RELI-03, CARD-03, CARD-04, UI-04 (9 requirements)
+- Phase 5 (Card Upgrades and Balance): CARD-05, CARD-06 (2 requirements)
+- Phase 6 (Meta-Progression and Save/Load): META-01, META-02, META-03, META-04, META-05, META-06 (6 requirements)
+- Phase 7 (UI Shell): UI-01, UI-05 (2 requirements)
+- Phase 8 (Content and Polish): CARD-01 (1 requirement)
 
 ---
 *Requirements defined: 2026-05-17*
-*Last updated: 2026-05-17 after initial definition*
+*Last updated: 2026-05-17 — traceability filled after roadmap creation*

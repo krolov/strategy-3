@@ -1,0 +1,136 @@
+# Roadmap: Dream Quest Modern Clone
+
+## Overview
+
+Eight focused phases that build the roguelike deckbuilder from the ground up: a rock-solid Godot 4 foundation, a playable card combat loop validated for fun before the dungeon is wired in, an exploration layer with procedural BSP dungeons, a full in-run economy (gold, shop, relics), card upgrade paths and deck thinning, persistent meta-progression with save/load, the outer UI shell, and finally content authoring (the full card set with pixel art). Each phase delivers one complete, verifiable capability and unblocks the next.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation** - Autoloads, CardData/CardEffect pattern, save schema, TileMapLayer — the skeleton everything else attaches to
+- [ ] **Phase 2: Card Combat Sandbox** - Playable combat loop (FSM, energy, draw/discard, block, enemy intent, 4 status effects); fun-gated before dungeon work begins
+- [ ] **Phase 3: Enemy System and Dungeon** - 5+ enemy types with intent patterns, final boss, BSP dungeon with 3 floors, fog of war, room icons, tile movement
+- [ ] **Phase 4: Economy and Relics** - Gold drops, card rewards, shop (cards + relics + card removal), 10+ relics with passive effects, deck viewer UI
+- [ ] **Phase 5: Card Upgrades and Balance** - Card upgrade system at rest sites, card removal in shop wired to economy, balance pass using pick-rate data
+- [ ] **Phase 6: Meta-Progression and Save/Load** - Permadeath, unlock flow (cards + relics + permanent buffs), meta currency, death screen, full save/load with two-file system
+- [ ] **Phase 7: UI Shell** - Main menu with New Run / Continue / Progression, meta-progression screen showing unlocks
+- [ ] **Phase 8: Content and Polish** - All 20-30 card .tres files authored and tuned, pixel art integrated, screen transitions, audio
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: The project skeleton is in place — autoloads, card data model, save schema, and TileMapLayer conventions — so that every subsequent phase builds on a stable, non-reworkable base.
+**Depends on**: Nothing (first phase)
+**Requirements**: FOUN-01, FOUN-02, FOUN-03, FOUN-04, FOUN-05
+**Success Criteria** (what must be TRUE):
+  1. Five focused autoloads (Events, GameState, RunData, MetaData, SaveManager) exist and boot without errors; no autoload exceeds 300 lines; no logic lives inside them
+  2. A CardData resource can be loaded from a .tres file and `deep_duplicate()` produces a new instance with a different `get_instance_id()` — verified by a GUT test
+  3. A CardEffect subclass can be instantiated and its `apply(context)` method called without error — one concrete effect type (DamageEffect) exists as a working example
+  4. The two-file save schema (run.tres / meta.tres) is defined and SaveManager stubs can write and read back a minimal RunData object without corruption
+  5. A TileMapLayer node renders a test tile map in-editor; no deprecated TileMap node is used anywhere in the project
+**Plans**: TBD
+
+### Phase 2: Card Combat Sandbox
+**Goal**: A playable card combat loop exists in isolation — player can draw cards, spend energy, play cards against a stub enemy, and the turn sequence advances correctly through an explicit FSM. The loop is validated as fun by external players before the dungeon is built.
+**Depends on**: Phase 1
+**Requirements**: COMB-01, COMB-02, COMB-03, COMB-04, COMB-05, COMB-06, COMB-07, CARD-02, UI-02
+**Success Criteria** (what must be TRUE):
+  1. A combat scene runs end-to-end: player draws cards, spends energy to play them, ends turn, stub enemy acts, next player turn begins — all driven by an explicit FSM with named states (PLAYER_TURN, CARD_RESOLVE, ENEMY_INTENT, ENEMY_TURN, STATUS_PHASE, COMBAT_END)
+  2. Playing a card costs the correct energy; energy refills at turn start; playing a card when energy is insufficient is visually rejected
+  3. Deck cycles correctly: draw from draw pile, played/discarded cards go to discard pile, empty draw pile shuffles discard back in
+  4. Enemy displays a visible intent icon and value (attack / block / debuff) before its turn executes
+  5. All 4 status effects (Strength, Weakness, Vulnerability, Block) apply, stack by counter, and expire correctly; Block resets at turn start
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Enemy System and Dungeon
+**Goal**: A three-floor BSP dungeon is explorable with tile-based movement, fog of war, and room type routing; 5+ enemy types and a final boss with distinct intent patterns are available to populate combat rooms.
+**Depends on**: Phase 2
+**Requirements**: COMB-08, COMB-09, DUNG-01, DUNG-02, DUNG-03, DUNG-04, DUNG-05, DUNG-06, UI-03
+**Success Criteria** (what must be TRUE):
+  1. The dungeon generator produces a connected map of rooms and corridors using BSP; rooms are never smaller than 4x4 tiles; no room is isolated
+  2. The player navigates three floors tile-by-tile (top-down view); entering a staircase/portal transitions to a freshly generated next floor
+  3. Unexplored rooms are hidden by fog of war; room-type icons (combat, shop, rest, boss) are visible before entering
+  4. At least 5 enemy types exist, each with a distinct intent cycle; entering a combat room starts a CombatScene with the correct enemy
+  5. A final boss room exists on floor 3 with a unique multi-phase intent pattern; defeating it ends the run in victory
+  6. The dungeon screen shows the current floor layout (or mini-map) so the player can orient themselves
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 4: Economy and Relics
+**Goal**: The in-run economy loop is complete — enemies drop gold, post-combat rewards offer card choices, the shop sells cards and relics and removes cards, and relics with real passive effects are active during runs.
+**Depends on**: Phase 3
+**Requirements**: ECON-01, ECON-02, ECON-03, RELI-01, RELI-02, RELI-03, CARD-03, CARD-04, UI-04
+**Success Criteria** (what must be TRUE):
+  1. Killing an enemy awards gold; the gold amount is visible in the combat UI and persists in RunData
+  2. After winning a combat the player is shown a RewardScene with 3 card choices; selecting one adds the card to the deck (via deep_duplicate())
+  3. The shop offers 3-4 cards for purchase, 1-2 relics for purchase, and a card-removal service; all costs are deducted from gold correctly
+  4. At least 10 unique relics exist as .tres files; equipping a relic activates its passive effect during combat (e.g., starting each fight with extra Block)
+  5. Relic icons with tooltips are visible in the dungeon and combat UIs during the run
+  6. The player can view their full current deck at any time during a run via a deck viewer
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 5: Card Upgrades and Balance
+**Goal**: Each card has an upgraded variant accessible at rest sites; card removal is wired into the shop economy; pick-rate data from Phase 2's logging hook is reviewed and cards are rebalanced.
+**Depends on**: Phase 4
+**Requirements**: CARD-05, CARD-06
+**Success Criteria** (what must be TRUE):
+  1. A rest site room offers the player the choice to upgrade one card in their deck; the upgraded version has visibly improved stats or text and is stored as a distinct CardData instance
+  2. The shop's card-removal service successfully removes the selected card from the deck and deducts the correct gold cost; the deck viewer reflects the change immediately
+  3. No single card dominates pick-rate data to the point of making all other cards irrelevant (assessed via logged metrics from Phase 2's hook)
+**Plans**: TBD
+
+### Phase 6: Meta-Progression and Save/Load
+**Goal**: Permadeath is enforced, cross-run unlocks (new cards, new relics, permanent minor buffs) are earned via meta currency, both save files are fully implemented, and the death screen shows run statistics plus earned currency.
+**Depends on**: Phase 5
+**Requirements**: META-01, META-02, META-03, META-04, META-05, META-06
+**Success Criteria** (what must be TRUE):
+  1. Dying ends the run: run.tres is deleted, in-run progress is wiped, and the player is returned to the main menu — no run state leaks between runs
+  2. Meta currency is awarded after each run based on floors reached and bosses defeated; the amount is shown on the death screen alongside floor, deck contents, and kill count
+  3. Spending meta currency in the meta menu permanently adds new cards to the card pool and new relics to the relic pool for future runs
+  4. Up to 5 permanent stat buffs (e.g., +2 max HP, +1 starting gold) are purchasable; their total effect stays within design cap
+  5. Quitting mid-run and relaunching restores the run exactly from the last room transition (run.tres restore path works); launching with no active run shows correct UI state
+**Plans**: TBD
+
+### Phase 7: UI Shell
+**Goal**: The outer game shell is complete — a main menu navigates to new/continued runs and the progression screen, and the meta-progression screen displays what has been unlocked and what is available to unlock.
+**Depends on**: Phase 6
+**Requirements**: UI-01, UI-05
+**Success Criteria** (what must be TRUE):
+  1. The main menu presents "New Run", "Continue" (greyed out when no active run.tres exists), and "Progression" buttons; each routes to the correct scene
+  2. Starting a new run when run.tres exists prompts a confirmation before overwriting
+  3. The meta-progression screen displays all unlockable cards and relics grouped by unlock status (locked / unlocked), shows current meta currency balance, and allows purchasing available unlocks
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 8: Content and Polish
+**Goal**: All 20-30 unique card .tres files are authored with tuned values and pixel art; the full run from floor 1 through the final boss is playable as a shippable v1 experience.
+**Depends on**: Phase 7
+**Requirements**: CARD-01
+**Success Criteria** (what must be TRUE):
+  1. At least 20 unique cards exist as .tres files with final pixel art, correct cost/effect values, and upgrade variants; all play correctly in combat without errors
+  2. A full run (3 floors + final boss) can be completed from the main menu with no scene crashes, no save corruption, and no softlocks
+  3. The game loop from new run to death (or victory) to death screen to meta menu to new run completes without errors in at least 3 consecutive test runs
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/TBD | Not started | - |
+| 2. Card Combat Sandbox | 0/TBD | Not started | - |
+| 3. Enemy System and Dungeon | 0/TBD | Not started | - |
+| 4. Economy and Relics | 0/TBD | Not started | - |
+| 5. Card Upgrades and Balance | 0/TBD | Not started | - |
+| 6. Meta-Progression and Save/Load | 0/TBD | Not started | - |
+| 7. UI Shell | 0/TBD | Not started | - |
+| 8. Content and Polish | 0/TBD | Not started | - |
