@@ -8,9 +8,9 @@ var _cards: Dictionary = {}  # id -> CardData
 func _ready() -> void:
 	## Preload and register Phase 2 test deck cards at boot.
 	## Phase 8 will expand this list to all 20-30 cards.
-	var strike: CardData = preload("res://data/cards/strike.tres")
+	var strike: CardData = load("res://data/cards/strike.tres")
 	register_card(strike)
-	var defend: CardData = preload("res://data/cards/defend.tres")
+	var defend: CardData = load("res://data/cards/defend.tres")
 	register_card(defend)
 
 func register_card(card: CardData) -> void:
