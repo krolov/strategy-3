@@ -53,7 +53,14 @@ Plans:
   3. Deck cycles correctly: draw from draw pile, played/discarded cards go to discard pile, empty draw pile shuffles discard back in
   4. Enemy displays a visible intent icon and value (attack / block / debuff) before its turn executes
   5. All 4 status effects (Strength, Weakness, Vulnerability, Block) apply, stack by counter, and expire correctly; Block resets at turn start
-**Plans**: TBD
+**Plans**: 6 plans
+Plans:
+- [ ] 02-01-PLAN.md — CardEffect subclasses: BlockEffect, StrengthEffect, WeaknessEffect, VulnerabilityEffect
+- [ ] 02-02-PLAN.md — EnemyData Resource + CombatLogic helper + strike.tres + defend.tres + CardRegistry._ready()
+- [ ] 02-03-PLAN.md — GUT unit tests: test_combat_logic.gd + test_card_resources.gd
+- [ ] 02-04-PLAN.md — CardUI component: card_ui.tscn + card_ui.gd
+- [ ] 02-05-PLAN.md — CombatScene FSM: combat_scene.gd full battle loop + test_combat_fsm.gd
+- [ ] 02-06-PLAN.md — Combat scene assembly: combat_scene.tscn UI layout + wiring + D-12 fun gate
 **UI hint**: yes
 
 ### Phase 3: Enemy System and Dungeon
@@ -135,7 +142,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/7 | Not started | - |
-| 2. Card Combat Sandbox | 0/TBD | Not started | - |
+| 2. Card Combat Sandbox | 0/6 | Not started | - |
 | 3. Enemy System and Dungeon | 0/TBD | Not started | - |
 | 4. Economy and Relics | 0/TBD | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
