@@ -74,16 +74,25 @@ const COMBAT_END_DELAY: float = 1.5
 # (Plan 06 wires these in the .tscn; Plan 05 declares with null-safe guards)
 # ---------------------------------------------------------------------------
 
-## CardUI scene to instantiate for each drawn card.
-@export var card_ui_scene: PackedScene
-
 ## Stub enemy data Resource — set in the inspector or via code before _ready().
 @export var enemy_data: EnemyData
 
-# UI node references — populated by @onready when scene tree is available.
-# Guarded with null-checks so this script compiles and runs before Plan 06 wires the .tscn.
-@onready var hand_area: HBoxContainer = $HandArea if has_node("HandArea") else null
-@onready var end_turn_button: Button = $ActionBar/EndTurnButton if has_node("ActionBar/EndTurnButton") else null
+# UI node references — all wired in combat_scene.tscn via @onready.
+# Null-safe guards in all _update_ui() methods per T-02-06-01 threat mitigation.
+@onready var hand_area: HBoxContainer = $HandArea
+@onready var end_turn_button: Button = $ActionBar/EndTurnButton
+@onready var player_hp_bar: ProgressBar = $PlayerArea/PlayerHPBar
+@onready var player_hp_label: Label = $PlayerArea/PlayerHPBar/HPLabel
+@onready var energy_label: Label = $PlayerArea/EnergyDisplay/EnergyLabel
+@onready var draw_count_label: Label = $ActionBar/DeckPileInfo/DrawCountLabel
+@onready var discard_count_label: Label = $ActionBar/DeckPileInfo/DiscardCountLabel
+@onready var enemy_hp_bar: ProgressBar = $EnemyArea/EnemyPanel/EnemyHPBar
+@onready var enemy_hp_label: Label = $EnemyArea/EnemyPanel/EnemyHPBar/HPLabel
+@onready var enemy_name_label: Label = $EnemyArea/EnemyPanel/EnemyNameLabel
+@onready var enemy_intent_display: HBoxContainer = $EnemyArea/EnemyPanel/EnemyIntentDisplay
+@onready var intent_icon: ColorRect = $EnemyArea/EnemyPanel/EnemyIntentDisplay/IntentIcon
+@onready var intent_label: Label = $EnemyArea/EnemyPanel/EnemyIntentDisplay/IntentLabel
+@onready var result_label: Label = $ResultLabel
 
 # ---------------------------------------------------------------------------
 # Entity and game-loop state
@@ -115,6 +124,16 @@ var rng := RandomNumberGenerator.new()
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	# Create stub enemy data for Phase 2 (Phase 3 will load from file).
+	if enemy_data == null:
+		enemy_data = EnemyData.new()
+		enemy_data.enemy_name = "Stub Enemy"
+		enemy_data.max_hp = 40  # D-09
+		enemy_data.intent_cycle = [
+			{"type": "attack",   "value": 6},   # D-07
+			{"type": "block",    "value": 5},    # D-07
+			{"type": "weakness", "value": 1}     # D-04: Weakness for status testability
+		]
 	_start_combat()
 
 # ---------------------------------------------------------------------------
@@ -199,6 +218,9 @@ func _start_player_turn() -> void:
 		if not end_turn_button.pressed.is_connected(_on_end_turn_pressed):
 			end_turn_button.pressed.connect(_on_end_turn_pressed)
 
+	_update_ui()
+	_update_hand_playability()
+
 # ---------------------------------------------------------------------------
 # Card Click Handling
 # ---------------------------------------------------------------------------
@@ -237,6 +259,9 @@ func _handle_card_click(card_data: CardData) -> void:
 
 	## Animate and free the CardUI node.
 	_animate_card_play(card_data)
+
+	## Update UI to reflect new energy/HP values.
+	_update_ui()
 
 	## Check if combat ended due to a damage effect.
 	_check_combat_end()
@@ -306,7 +331,18 @@ func _on_end_turn_pressed() -> void:
 
 func _show_enemy_intent() -> void:
 	current_intent = _get_current_intent()
-	## Plan 06 wires intent display UI. For Plan 05, store intent and schedule timer.
+	## Show intent UI.
+	if enemy_intent_display:
+		enemy_intent_display.visible = true
+	if intent_label:
+		var type: String = current_intent.get("type", "")
+		var value: int = current_intent.get("value", 0)
+		intent_label.text = "%s %d" % [type.capitalize(), value]
+	if intent_icon:
+		intent_icon.color = Color("#E53935") if current_intent.get("type") == "attack" else Color("#1E88E5")
+	## Disable end turn button during intent display.
+	if end_turn_button:
+		end_turn_button.disabled = true
 	## CRITICAL: Do NOT use `await` — use signal connection to avoid freed-node crash (Pitfall 2).
 	var timer := get_tree().create_timer(INTENT_DISPLAY_DURATION)
 	timer.timeout.connect(_on_intent_timer_timeout, CONNECT_ONE_SHOT)
@@ -336,6 +372,7 @@ func _execute_enemy_turn() -> void:
 				player_entity.as_dict()
 			)
 			player_entity.take_damage(final_damage)
+			_flash_damage_on_hp_bar(player_hp_bar)
 		"block":
 			enemy_entity.status_effects["block"] = (
 				enemy_entity.status_effects.get("block", 0) + intent.get("value", 0)
@@ -346,11 +383,12 @@ func _execute_enemy_turn() -> void:
 				player_entity.status_effects.get("weakness", 0) + intent.get("value", 0)
 			)
 
+	_clear_intent_display()
+
 	## Advance intent index for next turn.
-	enemy_entity.status_effects.get("block", 0)  ## no-op; ensure dict access is safe
-	## intent_index is stored on enemy_entity via a dedicated field.
 	_advance_enemy_intent()
 
+	_update_ui()
 	_set_state(State.STATUS_PHASE)
 
 # ---------------------------------------------------------------------------
@@ -387,6 +425,11 @@ func _end_combat() -> void:
 		end_turn_button.disabled = true
 
 	var victory: bool = (enemy_entity.hp <= 0)
+
+	## Show result overlay.
+	_show_result(victory)
+	_clear_intent_display()
+	_update_ui()
 
 	## Emit signals in order: player_died (if lost), then combat_ended.
 	if not victory:
@@ -425,19 +468,85 @@ func _advance_enemy_intent() -> void:
 # ---------------------------------------------------------------------------
 
 ## Spawns a CardUI node for a given CardData and adds it to the hand area.
-## Connects the card_clicked signal to _handle_card_click.
+## Uses preload() for the card_ui scene; connects card_clicked to _on_card_clicked.
 func _spawn_card_ui(card_data: CardData) -> void:
-	if card_ui_scene == null:
-		## Plan 06 sets card_ui_scene; no-op if not yet wired.
-		return
+	var card_ui_scene: PackedScene = preload("res://scenes/combat/card_ui.tscn")
 	var card_ui: CardUI = card_ui_scene.instantiate() as CardUI
 	if card_ui == null:
-		push_error("CombatScene._spawn_card_ui: card_ui_scene did not produce a CardUI node")
+		push_error("CombatScene._spawn_card_ui: card_ui.tscn did not produce a CardUI node")
 		return
 	card_ui.setup(card_data)
-	card_ui.card_clicked.connect(_handle_card_click)
+	card_ui.card_clicked.connect(_on_card_clicked)
 	if hand_area != null:
 		hand_area.add_child(card_ui)
+	## Update playability state immediately after adding to tree.
+	card_ui.set_playable(current_energy >= card_data.cost)
+
+## Receives card_clicked signal from CardUI; guards on PLAYER_TURN (T-02-06-02).
+func _on_card_clicked(card_data: CardData) -> void:
+	if state != State.PLAYER_TURN:
+		return
+	_handle_card_click(card_data)
+
+## Updates playability visual on all CardUI nodes currently in the hand.
+func _update_hand_playability() -> void:
+	if hand_area == null:
+		return
+	for child in hand_area.get_children():
+		if child is CardUI:
+			child.set_playable(current_energy >= child.card_data.cost)
+
+# ---------------------------------------------------------------------------
+# UI Update Methods (Plan 06 — wired via @onready to combat_scene.tscn)
+# ---------------------------------------------------------------------------
+
+## Refreshes all UI labels and bars from current entity/energy/pile state.
+## All node refs guarded with null checks per T-02-06-01 (silent missing update on wrong path).
+func _update_ui() -> void:
+	if player_hp_bar:
+		player_hp_bar.max_value = player_entity.max_hp
+		player_hp_bar.value = player_entity.hp
+	if player_hp_label:
+		player_hp_label.text = "%d / %d HP" % [player_entity.hp, player_entity.max_hp]
+	if enemy_hp_bar:
+		enemy_hp_bar.max_value = enemy_entity.max_hp
+		enemy_hp_bar.value = enemy_entity.hp
+	if enemy_hp_label:
+		enemy_hp_label.text = "%d / %d HP" % [enemy_entity.hp, enemy_entity.max_hp]
+	if energy_label:
+		energy_label.text = "%d / %d Energy" % [current_energy, max_energy]
+		energy_label.modulate = Color("#888888") if current_energy == 0 else Color("#EAEAEA")
+	if draw_count_label:
+		draw_count_label.text = "Draw: %d" % draw_pile.size()
+	if discard_count_label:
+		discard_count_label.text = "Discard: %d" % discard_pile.size()
+	if enemy_name_label and enemy_data:
+		enemy_name_label.text = enemy_data.enemy_name
+
+## Hides the intent display (called after ENEMY_TURN completes and at COMBAT_END).
+func _clear_intent_display() -> void:
+	if enemy_intent_display:
+		enemy_intent_display.visible = false
+
+## Flashes a ProgressBar with Destructive red to indicate damage taken.
+## Uses bind_node() so the tween is cleaned up if the bar node is freed.
+func _flash_damage_on_hp_bar(bar: ProgressBar) -> void:
+	if bar == null:
+		return
+	var tween := create_tween().bind_node(bar)
+	tween.tween_property(bar, "modulate", Color("#FF4444"), 0.1)
+	tween.tween_property(bar, "modulate", Color.WHITE, 0.1)
+
+## Shows the victory or defeat overlay label at COMBAT_END.
+func _show_result(victory: bool) -> void:
+	if result_label:
+		result_label.visible = true
+		if victory:
+			result_label.text = "You Win!"
+			result_label.modulate = Color("#4CAF50")
+		else:
+			result_label.text = "You Lose!"
+			result_label.modulate = Color("#E53935")
 
 ## Flashes the unplayable warning on the CardUI corresponding to card_data.
 func _flash_card_ui(card_data: CardData) -> void:
