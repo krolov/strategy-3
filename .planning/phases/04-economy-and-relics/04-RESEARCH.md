@@ -737,20 +737,23 @@ This phase has no external dependencies beyond the existing Godot 4.x project. G
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Where does GameState store `pending_loot_card_id`?**
    - What we know: GameState has `pending_enemy`, `pending_room_id`, `pending_room_type` — all set by DungeonScene before scene transition and consumed-once by the destination scene.
    - What's unclear: Whether to add `pending_loot_card_id: String = ""` to GameState or pass it via RunData (e.g., `RunData.pending_loot_card_id`).
    - Recommendation: Add to GameState — it is transit data (not run-persistent), matching the pattern of `pending_enemy`. Clear to `""` in RewardScene._ready().
+   - **RESOLVED (Plan 02):** `var pending_loot_card_id: String = ""` added to GameState.gd alongside `pending_room_type`. Cleared by RewardScene._ready() immediately after reading (consume-once pattern). See Plan 02 Task 2 action.
 
 2. **Energy Crystal relic requires CombatScene to give +1 energy mid-turn: how does RelicRegistry communicate this?**
    - What we know: RelicRegistry.apply_combat_start_effects() is called once in _start_combat(). Energy crystal needs to increase `max_energy` (not just current_energy) for the duration of the run — or increase current_energy at the start of every player turn.
    - What's unclear: Whether the effect is +1 to `max_energy` permanently for the run, or +1 current_energy at each turn start (which requires a new `apply_turn_start_effects()` call in `_start_player_turn()`).
    - Recommendation: Implement as +1 to `player_entity.max_energy` (a field that CombatScene must add to CombatEntity) at combat start. Simpler than per-turn hook. Planner decides the exact CombatEntity field addition.
+   - **RESOLVED (Plans 03 + 07):** Implemented via `apply_turn_start_effects()` hook. `energy_crystal` stores `_pending_extra_energy += 1` in `apply_combat_start_effects()`; CombatScene calls `RelicRegistry.apply_turn_start_effects()` at the top of `_start_player_turn()` and adds `relic_bonuses.get("extra_energy", 0)` to `current_energy`. Resets to 0 after first turn (per-combat bonus, not per-turn).
 
 3. **Should RelicRegistry use DirAccess or explicit preloads?**
    - Recommendation from A2: Use explicit preloads (10 calls to `load("res://data/relics/X.tres")`) in `_ready()`. This matches CardRegistry and avoids the DirAccess runtime uncertainty. The planner should list all 10 relic IDs in RelicRegistry._ready().
+   - **RESOLVED (Plan 03):** Explicit preloads chosen — 10 individual `_register(load("res://data/relics/<name>.tres"))` calls in `RelicRegistry._ready()`, matching the CardRegistry pattern exactly. DirAccess approach is not used in Phase 4.
 
 ---
 
