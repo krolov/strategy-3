@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://relic04serpentfang"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "serpent_fang"
+relic_name = "Serpent Fang"
+description = "Your first Attack each combat applies 1 Weakness."
+trigger_signal = "card_played"
+effect_type = "on_attack_add_weakness"
+effect_value = 1
+placeholder_color = Color(0.2, 0.8, 0.2, 1)

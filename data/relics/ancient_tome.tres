@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://relic04ancienttome"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "ancient_tome"
+relic_name = "Ancient Tome"
+description = "Draw 1 extra card at the start of your first turn each combat."
+trigger_signal = "combat_started"
+effect_type = "draw_extra"
+effect_value = 1
+placeholder_color = Color(0.5, 0.3, 0.8, 1)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://relic04energycrystal"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "energy_crystal"
+relic_name = "Energy Crystal"
+description = "Gain +1 max Energy each combat."
+trigger_signal = "combat_started"
+effect_type = "add_energy"
+effect_value = 1
+placeholder_color = Color(0.2, 0.6, 1.0, 1)
