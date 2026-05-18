@@ -17,6 +17,12 @@ var pending_enemy: EnemyData = null
 ## Reset to -1 after consumption.
 var pending_room_id: int = -1
 
+## Pending room type for the combat transition (CR-01 fix).
+## Set by DungeonScene._handle_room_entry() before transitioning to combat.
+## Read by CombatScene._on_restart_timer_timeout() to detect boss victory.
+## Reset to "" after consumption.
+var pending_room_type: String = ""
+
 ## Transition to a new game phase and optionally swap the scene.
 ## All scene transitions in the game MUST go through this method.
 func transition_to(phase: Phase, scene_path: String = "") -> void:

@@ -347,18 +347,24 @@ func _handle_room_entry(room: Dictionary) -> void:
 			if not room.get("cleared", false):
 				var enemy_id: String = room.get("enemy_id", "goblin")
 				var enemy_res: EnemyData = load("res://data/enemies/" + enemy_id + ".tres")
-				if enemy_res != null:
-					GameState.pending_enemy = enemy_res
+				if enemy_res == null:
+					push_error("DungeonScene: enemy resource not found: %s" % enemy_id)
+					return   ## WR-03: keep player in dungeon; do not transition
+				GameState.pending_enemy = enemy_res
 				GameState.pending_room_id = room.get("id", -1)
+				GameState.pending_room_type = room.get("type", "")   ## CR-01: store room type for boss-victory check
 				RunData.return_room_id = room.get("id", -1)
 				_can_move = false
 				GameState.transition_to(GameState.Phase.COMBAT,
 					"res://scenes/combat/combat_scene.tscn")
 		"boss":
 			var enemy_res: EnemyData = load("res://data/enemies/dungeon_boss.tres")
-			if enemy_res != null:
-				GameState.pending_enemy = enemy_res
+			if enemy_res == null:
+				push_error("DungeonScene: boss resource not found: res://data/enemies/dungeon_boss.tres")
+				return   ## WR-03: keep player in dungeon; do not transition
+			GameState.pending_enemy = enemy_res
 			GameState.pending_room_id = room.get("id", -1)
+			GameState.pending_room_type = room.get("type", "")   ## CR-01: store room type for boss-victory check
 			RunData.return_room_id = room.get("id", -1)
 			_can_move = false
 			GameState.transition_to(GameState.Phase.COMBAT,

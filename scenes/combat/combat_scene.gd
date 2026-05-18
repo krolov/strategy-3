@@ -578,7 +578,14 @@ func _on_restart_timer_timeout() -> void:
 		var room_id: int = GameState.pending_room_id
 		if room_id != -1 and not RunData.cleared_rooms.has(room_id):
 			RunData.cleared_rooms.append(room_id)
-	GameState.pending_room_id = -1  # consume
+		## CR-01: Check for boss victory on floor 3 and route to victory scene.
+		if RunData.floor == 3 and GameState.pending_room_type == "boss":
+			GameState.pending_room_id = -1    # consume
+			GameState.pending_room_type = ""  # consume
+			GameState.transition_to(GameState.Phase.VICTORY, "res://scenes/dungeon/dungeon_scene.tscn")
+			return
+	GameState.pending_room_id = -1    # consume
+	GameState.pending_room_type = ""  # consume
 	# Phase 3: return to dungeon after combat instead of reloading combat scene.
 	# Per RESEARCH.md Open Question 1 resolution.
 	GameState.transition_to(GameState.Phase.DUNGEON, "res://scenes/dungeon/dungeon_scene.tscn")
