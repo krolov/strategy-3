@@ -112,8 +112,8 @@ Plans:
 Plans:
 - [x] 04-01-PLAN.md — GUT test scaffolds: test_relic_registry.gd + test_economy.gd (Wave 0, RED)
 - [x] 04-02-PLAN.md — Infrastructure: RunData.gold→credits rename + CardRegistry.get_all_ids() + GameState.pending_loot_card_id + RelicRegistry stub autoload
-- [ ] 04-03-PLAN.md — RelicData resource + RelicRegistry full implementation + 10 relic .tres files
-- [ ] 04-04-PLAN.md — 6 additional card .tres files + CardRegistry expansion (pool for rewards/shop)
+- [x] 04-03-PLAN.md — RelicData resource + RelicRegistry full implementation + 10 relic .tres files
+- [x] 04-04-PLAN.md — 6 additional card .tres files + CardRegistry expansion (pool for rewards/shop)
 - [ ] 04-05-PLAN.md — RewardScene (tscn + gd) + CombatScene REWARD routing + DungeonScene floor loot flag
 - [ ] 04-06-PLAN.md — ShopScene (tscn + gd) + DungeonScene shop room wiring
 - [ ] 04-07-PLAN.md — CombatScene HUD: CreditsLabel + RelicRow + DeckViewerLayer + RelicRegistry hooks
