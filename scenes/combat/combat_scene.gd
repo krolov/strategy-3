@@ -116,6 +116,10 @@ var state: State = State.PLAYER_TURN
 ## Tracks the current enemy intent Dictionary being displayed.
 var current_intent: Dictionary = {}
 
+## CR-03: stored tween reference for the telegraph pulse animation.
+## Killed and replaced each time a new telegraph intent is displayed.
+var _telegraph_tween: Tween = null
+
 ## Seeded RNG — seeded from RunData.dungeon_seed at combat start.
 var rng := RandomNumberGenerator.new()
 
@@ -395,12 +399,15 @@ func _show_enemy_intent() -> void:
 				banner_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 				banner.add_child(banner_label)
 				$EnemyArea.add_child(banner)
-				## Tween pulse on intent icon (UI-SPEC.md §Boss Phase Telegraph Contract).
-				## bind_node() ensures tween is cleaned up if node is freed (T-03-03-04).
-				var tween := create_tween().bind_node(self)
-				tween.tween_property(intent_icon, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
-				tween.tween_property(intent_icon, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
-				tween.set_loops(999)
+				## CR-03: kill any existing telegraph tween before creating a new one.
+				## The 999-loop tween was never stored or killed, allowing multiple tweens
+				## to fight each other if telegraph fired more than once.
+				if _telegraph_tween != null and _telegraph_tween.is_valid():
+					_telegraph_tween.kill()
+				_telegraph_tween = create_tween().bind_node(self)
+				_telegraph_tween.tween_property(intent_icon, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+				_telegraph_tween.tween_property(intent_icon, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
+				_telegraph_tween.set_loops(3)   # finite — 3 pulses is enough visual feedback
 			_:
 				intent_icon.color = Color(0.533, 0.533, 0.533, 1)
 				intent_label.text = "???"
