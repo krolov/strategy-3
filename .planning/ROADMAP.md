@@ -92,7 +92,7 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 03.1-01-PLAN.md — Room icon fix: Node2D.new() + Label-only icons + Wave 0 tests (dungeon_scene.gd)
+- [x] 03.1-01-PLAN.md — Room icon fix: Node2D.new() + Label-only icons + Wave 0 tests (dungeon_scene.gd)
 - [ ] 03.1-02-PLAN.md — Enemy intent fix: extract _refresh_intent_display() + call at PLAYER_TURN start (combat_scene.gd)
 - [ ] 03.1-03-PLAN.md — Movement fix: project.godot [input] actions + _unhandled_input() string replacement + human verify
 
