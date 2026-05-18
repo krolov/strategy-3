@@ -356,6 +356,9 @@ func _handle_room_entry(room: Dictionary) -> void:
 				GameState.pending_enemy = enemy_res
 				GameState.pending_room_id = room.get("id", -1)
 				GameState.pending_room_type = room.get("type", "")   ## CR-01: store room type for boss-victory check
+				## Phase 4: pass floor loot card ID to CombatScene via GameState (D-CR-03).
+				## CombatScene reads this in _ready() and passes it back via pending_loot_card_id after victory.
+				GameState.pending_loot_card_id = room.get("loot_card_id", "")
 				RunData.return_room_id = room.get("id", -1)
 				_can_move = false
 				GameState.transition_to(GameState.Phase.COMBAT,
@@ -368,6 +371,8 @@ func _handle_room_entry(room: Dictionary) -> void:
 			GameState.pending_enemy = enemy_res
 			GameState.pending_room_id = room.get("id", -1)
 			GameState.pending_room_type = room.get("type", "")   ## CR-01: store room type for boss-victory check
+			## Phase 4: bosses have no floor loot — clear any stale value.
+			GameState.pending_loot_card_id = ""
 			RunData.return_room_id = room.get("id", -1)
 			_can_move = false
 			GameState.transition_to(GameState.Phase.COMBAT,
@@ -463,3 +468,15 @@ func _assign_enemy_ids() -> void:
 		if room.get("type", "") == "combat":
 			var idx: int = rng.randi_range(0, ENEMY_IDS.size() - 1)
 			room["enemy_id"] = ENEMY_IDS[idx]
+			## Phase 4: 30% chance of floor loot card drop (D-CR-03, CARD-04).
+			## Seeded deterministically so revisiting gives same result.
+			room["floor_loot"] = (rng.randf() < 0.30)
+			if room["floor_loot"]:
+				var all_ids: Array = CardRegistry.get_all_ids()
+				if not all_ids.is_empty():
+					room["loot_card_id"] = all_ids[rng.randi_range(0, all_ids.size() - 1)]
+				else:
+					room["floor_loot"] = false  ## guard: empty pool means no loot
+					room["loot_card_id"] = ""
+			else:
+				room["loot_card_id"] = ""

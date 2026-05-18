@@ -123,6 +123,10 @@ var _telegraph_tween: Tween = null
 ## Seeded RNG — seeded from RunData.dungeon_seed at combat start.
 var rng := RandomNumberGenerator.new()
 
+## Phase 4: floor loot card ID set by DungeonScene via pending_loot_card_id before combat transition.
+## Consumed in _ready() (consume-once pattern). Passed back via pending_loot_card_id to RewardScene.
+var _combat_loot_card_id: String = ""
+
 # ---------------------------------------------------------------------------
 # Lifecycle
 # ---------------------------------------------------------------------------
@@ -133,6 +137,9 @@ func _ready() -> void:
 	if enemy_data == null and GameState.pending_enemy != null:
 		enemy_data = GameState.pending_enemy
 		GameState.pending_enemy = null
+	# Phase 4: consume floor loot card ID (consume-once pattern, D-CR-03).
+	_combat_loot_card_id = GameState.pending_loot_card_id
+	GameState.pending_loot_card_id = ""
 	# Fallback: create stub enemy if still null (standalone combat scene launch in tests).
 	if enemy_data == null:
 		enemy_data = EnemyData.new()
@@ -581,12 +588,24 @@ func _on_restart_timer_timeout() -> void:
 		var room_id: int = GameState.pending_room_id
 		if room_id != -1 and not RunData.cleared_rooms.has(room_id):
 			RunData.cleared_rooms.append(room_id)
+		## Phase 4: award credits on victory (D-S-03: 15–40 cr per enemy).
+		var award_amount: int = rng.randi_range(15, 40)
+		RunData.credits += award_amount
+		_show_credit_award_popup(award_amount)
 		## CR-01: Check for boss victory on floor 3 and route to victory scene.
 		if RunData.floor == 3 and GameState.pending_room_type == "boss":
 			GameState.pending_room_id = -1    # consume
 			GameState.pending_room_type = ""  # consume
 			GameState.transition_to(GameState.Phase.VICTORY, "res://scenes/dungeon/dungeon_scene.tscn")
 			return
+		## Phase 4: non-boss victory → RewardScene (D-CR-01).
+		## Pass floor loot card ID to RewardScene via GameState (consume-once pattern).
+		GameState.pending_loot_card_id = _combat_loot_card_id
+		_combat_loot_card_id = ""  ## consume
+		GameState.pending_room_id = -1    # consume
+		GameState.pending_room_type = ""  # consume
+		GameState.transition_to(GameState.Phase.REWARD, "res://scenes/reward/reward_scene.tscn")
+		return
 	GameState.pending_room_id = -1    # consume
 	GameState.pending_room_type = ""  # consume
 	# Phase 3: return to dungeon after combat instead of reloading combat scene.
@@ -761,3 +780,20 @@ func _animate_card_play(card_data: CardData) -> void:
 		if child is CardUI and child.card_data == card_data:
 			child.animate_play_and_free()
 			return
+
+## Phase 4: Shows a floating "+N cr" label after combat victory (UI-SPEC §Surface 6).
+## Uses bind_node() Tween — never await (Pitfall 2 pattern).
+func _show_credit_award_popup(amount: int) -> void:
+	var award_label := Label.new()
+	award_label.text = "+%d cr" % amount
+	award_label.add_theme_font_size_override("font_size", 24)
+	award_label.add_theme_color_override("font_color", Color(1.0, 0.843, 0.0, 1))
+	award_label.z_index = 10
+	add_child(award_label)
+	award_label.position = get_viewport_rect().size / 2
+	var tween := create_tween().bind_node(self)
+	tween.tween_property(award_label, "modulate:a", 1.0, 0.1)
+	tween.tween_interval(0.8)
+	tween.tween_property(award_label, "position:y", award_label.position.y - 24.0, 0.5)
+	tween.tween_property(award_label, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(award_label.queue_free)
