@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://enemy03shieldguard01"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+enemy_name = "Shield Guard"
+max_hp = 55
+intent_cycle = [{"type": "block", "value": 10}, {"type": "attack_and_block", "value": 6, "block_value": 6}, {"type": "block", "value": 10}]
+phases = []

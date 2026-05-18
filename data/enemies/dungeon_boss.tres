@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://enemy03dungeonboss01"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+enemy_name = "Dungeon Overlord"
+max_hp = 120
+intent_cycle = []
+phases = [{"cycle": [{"type": "attack", "value": 12}, {"type": "strength_buff", "value": 3}, {"type": "attack", "value": 12}], "hp_threshold": 0.5}, {"cycle": [{"type": "multi_attack", "hits": 3, "value": 8}, {"type": "attack_and_block", "value": 10, "block_value": 8}, {"type": "multi_attack", "hits": 3, "value": 8}], "hp_threshold": 0.0}]

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://enemy03orcwarrior01"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+enemy_name = "Orc Warrior"
+max_hp = 45
+intent_cycle = [{"type": "attack", "value": 10}, {"type": "multi_attack", "hits": 2, "value": 5}, {"type": "attack", "value": 10}]
+phases = []
