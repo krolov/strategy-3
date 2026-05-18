@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 03.1 context gathered
-last_updated: "2026-05-18T17:50:07.103Z"
+status: idle
+stopped_at: "Phase 03.1 complete — 3/3 plans verified, 131/131 GUT tests passing, human UAT approved"
+last_updated: "2026-05-18T21:30:00.000Z"
 last_activity: 2026-05-18
 progress:
   total_phases: 9
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 22
-  completed_plans: 21
-  percent: 95
+  completed_plans: 22
+  percent: 100
 ---
 
 # Project State
@@ -25,12 +25,14 @@ See: .planning/PROJECT.md (updated 2026-05-17)
 
 ## Current Position
 
-Phase: 03.1 (fix-dungeon-grid-layout-enemy-intent-visibility-during-playe) — EXECUTING
+Phase: 03.1 (fix-dungeon-grid-layout-enemy-intent-visibility-during-playe) — COMPLETE
 Plan: 3 of 3
-Status: Ready to execute
+Status: Verified and closed
 Last activity: 2026-05-18
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████████] 100%
+
+Next: Phase 4 (Economy and Relics)
 
 ## Performance Metrics
 
@@ -70,8 +72,10 @@ Recent decisions affecting current work:
 - Phase 2: Fun gate — do not start Phase 3 until 3 non-developer players want to keep playing after first run
 - Phase 2: CardEffect as subclassed Resources with `apply(context)` — not enum+match
 - Phase 6: Save two separate files (run.tres + meta.tres); use FileAccess.store_var(), never JSON
-- [Phase ?]: Preserves world-space position through add_child
-- [Phase ?]: Programmer art through Phase 7; single Label node simpler than Label+ColorRect pair
+- Phase 03.1: Node2D.new() preserves world-space position through add_child (Control.new() resets it)
+- Phase 03.1: Programmer art through Phase 7; single Label node simpler than Label+ColorRect pair
+- Phase 03.1: match event.keycode with KEY_* constants is more reliable than InputMap action strings (Godot 4 keycodes are 4194xxx, not 1677xxx Godot 3 range)
+- Phase 03.1: floor_layer.get_cell_atlas_coords() for wall collision is deterministic; RayCast2D has async physics init timing issues
 
 ### Pending Todos
 

@@ -89,12 +89,13 @@ Plans:
 **Goal:** Three targeted bug fixes: room icons positioned at correct world coordinates; enemy intent visible during PLAYER_TURN; player movement works with custom input actions that bypass GUI focus routing.
 **Requirements**: DUNG-04, DUNG-06, COMB-06
 **Depends on:** Phase 3
-**Plans:** 2/3 plans executed
+**Status:** complete
+**Plans:** 3/3 plans executed
 
 Plans:
 - [x] 03.1-01-PLAN.md — Room icon fix: Node2D.new() + Label-only icons + Wave 0 tests (dungeon_scene.gd)
 - [x] 03.1-02-PLAN.md — Enemy intent fix: extract _refresh_intent_display() + call at PLAYER_TURN start (combat_scene.gd)
-- [ ] 03.1-03-PLAN.md — Movement fix: project.godot [input] actions + _unhandled_input() string replacement + human verify
+- [x] 03.1-03-PLAN.md — Movement fix: KEY_* keycode match + atlas-coord wall collision + human verified
 
 ### Phase 4: Economy and Relics
 **Goal**: The in-run economy loop is complete — enemies drop gold, post-combat rewards offer card choices, the shop sells cards and relics and removes cards, and relics with real passive effects are active during runs.
