@@ -4,8 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 3 UI-SPEC approved
+<<<<<<< Updated upstream
 last_updated: "2026-05-18T10:23:28.298Z"
 last_activity: 2026-05-18 -- Phase 3 planning complete
+=======
+last_updated: "2026-05-18T10:18:17.332Z"
+last_activity: 2026-05-18 -- Phase 03 execution started
+>>>>>>> Stashed changes
 progress:
   total_phases: 8
   completed_phases: 2
@@ -21,14 +26,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-17)
 
 **Core value:** Затягивающий цикл «исследование лабиринта → сбор карт → победа боссов» с permadeath и meta-progression, который мотивирует начать новый забег сразу после смерти.
-**Current focus:** Phase 02 — card-combat-sandbox
+**Current focus:** Phase 03 — enemy-system-and-dungeon
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-05-18 -- Phase 3 planning complete
+Phase: 03 (enemy-system-and-dungeon) — EXECUTING
+Plan: 1 of 6
+Status: Executing Phase 03
+Last activity: 2026-05-18 -- Phase 03 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
