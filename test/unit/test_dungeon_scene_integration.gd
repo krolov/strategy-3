@@ -68,12 +68,18 @@ func test_room_cell_map_covers_room_centers() -> void:
 func test_combat_room_entry_sets_pending_enemy() -> void:
 	var room: Dictionary = _first_room_of_type("combat")
 	if room.is_empty(): pending("no combat room in seed-42 layout"); return
+	## D-G-04: _load_floor() calls _on_player_moved(start_center) at setup, which sets
+	## _last_entered_room_id on rooms[0] (always "combat"). Reset so the test can enter it.
+	_scene._last_entered_room_id = -1
+	GameState.pending_enemy = null
 	_scene._on_player_moved(room["rect"].get_center() as Vector2i)
 	assert_not_null(GameState.pending_enemy, "combat room must set GameState.pending_enemy")
 
 func test_combat_room_enemy_is_valid_enemy_data() -> void:
 	var room: Dictionary = _first_room_of_type("combat")
 	if room.is_empty(): pending("no combat room"); return
+	_scene._last_entered_room_id = -1
+	GameState.pending_enemy = null
 	_scene._on_player_moved(room["rect"].get_center() as Vector2i)
 	if GameState.pending_enemy == null: pending("pending_enemy not set"); return
 	assert_true(GameState.pending_enemy is EnemyData, "pending_enemy must be EnemyData")
@@ -277,7 +283,7 @@ func _first_room_of_type(room_type: String) -> Dictionary:
 func test_room_icons_use_node2d_not_control() -> void:
 	if _scene.room_icon_layer.get_child_count() == 0:
 		pending("no room icons spawned"); return
-	var first_icon := _scene.room_icon_layer.get_child(0)
+	var first_icon: Node = _scene.room_icon_layer.get_child(0)
 	assert_true(first_icon is Node2D,
 		"RoomIcon container must be Node2D — Control resets position on add_child (D-G-01)")
 	assert_false(first_icon is Control,
@@ -286,7 +292,7 @@ func test_room_icons_use_node2d_not_control() -> void:
 func test_room_icon_has_no_color_rect_child() -> void:
 	if _scene.room_icon_layer.get_child_count() == 0:
 		pending("no room icons spawned"); return
-	var first_icon := _scene.room_icon_layer.get_child(0)
+	var first_icon: Node = _scene.room_icon_layer.get_child(0)
 	var icon_rect = first_icon.get_node_or_null("IconRect")
 	assert_null(icon_rect,
 		"RoomIcon must NOT have an IconRect (ColorRect) child after D-G-02 fix")
@@ -294,7 +300,7 @@ func test_room_icon_has_no_color_rect_child() -> void:
 func test_room_icon_label_has_font_color_override() -> void:
 	if _scene.room_icon_layer.get_child_count() == 0:
 		pending("no room icons spawned"); return
-	var first_icon := _scene.room_icon_layer.get_child(0)
+	var first_icon: Node = _scene.room_icon_layer.get_child(0)
 	var icon_label: Label = first_icon.get_node_or_null("IconLabel")
 	if icon_label == null: pending("IconLabel not found in first icon"); return
 	var color: Color = icon_label.get_theme_color("font_color", "Label")
