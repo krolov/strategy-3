@@ -193,13 +193,19 @@ func _update_fog(player_cell: Vector2i) -> void:
 	fog_layer.erase_cell(player_cell)
 
 	for room in _rooms:
-		var room_center: Vector2i = room["rect"].get_center() as Vector2i
-		var dist: int = absi(player_cell.x - room_center.x) + absi(player_cell.y - room_center.y)
-
-		if dist <= REVEAL_RADIUS:
+		var rect: Rect2i = room["rect"]
+		## CR-04: check rect containment first so large rooms are always revealed when the
+		## player stands inside them, regardless of distance to center.
+		## The old center-distance heuristic missed corners of rooms wider than REVEAL_RADIUS*2.
+		if rect.has_point(player_cell):
 			_reveal_room(room)
-		elif not _silhouette_shown.get(room["id"], false):
-			_show_silhouette(room)
+		else:
+			var room_center: Vector2i = rect.get_center() as Vector2i
+			var dist: int = absi(player_cell.x - room_center.x) + absi(player_cell.y - room_center.y)
+			if dist <= REVEAL_RADIUS:
+				_reveal_room(room)
+			elif not _silhouette_shown.get(room["id"], false):
+				_show_silhouette(room)
 
 func _reveal_room(room: Dictionary) -> void:
 	if _revealed_rooms.get(room["id"], false):
