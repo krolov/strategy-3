@@ -313,7 +313,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_move(dir)
 
 func _try_move(dir: Vector2i) -> void:
-	var current_tile := floor_layer.local_to_map(player_token.position)
+	## WR-01: convert global position to floor_layer local space before mapping to tile coords.
+	## player_token.position is in DungeonScene space; local_to_map() expects floor_layer space.
+	var current_tile := floor_layer.local_to_map(floor_layer.to_local(player_token.global_position))
 	var target_tile := current_tile + dir
 	if floor_layer.get_cell_atlas_coords(target_tile) == FLOOR_ATLAS:
 		player_token.position += Vector2(dir) * TILE_SIZE
