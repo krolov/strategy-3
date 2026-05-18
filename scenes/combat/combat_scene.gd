@@ -321,7 +321,10 @@ func _reshuffle_discard() -> void:
 	draw_pile.assign(discard_pile)
 	discard_pile.clear()
 	## Re-shuffle using seeded RNG for reproducibility.
-	var shuffled: Array = CombatLogic.build_draw_pile(draw_pile, rng)
+	## WR-05: typed intermediate surfaces element-type mismatches at the assignment site
+	## rather than silently at the first pop_back() call far from the cause.
+	var shuffled: Array[String] = []
+	shuffled.assign(CombatLogic.build_draw_pile(draw_pile, rng))
 	draw_pile.assign(shuffled)
 	Events.deck_reshuffled.emit()
 
