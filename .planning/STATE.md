@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 3 UI-SPEC approved
-last_updated: "2026-05-18T10:30:00.000Z"
-last_activity: 2026-05-18 -- Phase 03 wave 1 executing (plans 03-01, 03-02, 03-03 complete)
+status: Phase 03.1 inserted, pending /gsd-plan-phase 03.1
+stopped_at: Phase 03.1 context gathered
+last_updated: "2026-05-18T17:03:12.472Z"
+last_activity: 2026-05-18 -- Phase 03.1 inserted after Phase 03 (URGENT)
 progress:
-  total_phases: 8
-  completed_phases: 2
+  total_phases: 9
+  completed_phases: 3
   total_plans: 19
-  completed_plans: 14
-  percent: 74
+  completed_plans: 19
+  percent: 100
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-17)
 
 **Core value:** Затягивающий цикл «исследование лабиринта → сбор карт → победа боссов» с permadeath и meta-progression, который мотивирует начать новый забег сразу после смерти.
-**Current focus:** Phase 03 — enemy-system-and-dungeon
+**Current focus:** Phase 03.1 — fix-dungeon-grid-layout-enemy-intent-visibility-during-player-turn-and-movement
 
 ## Current Position
 
-Phase: 03 (enemy-system-and-dungeon) — EXECUTING
-Plan: 1 of 6
-Status: Executing Phase 03
-Last activity: 2026-05-18 -- Phase 03 execution started
+Phase: 03.1 (fix-dungeon-grid-layout-enemy-intent-visibility-during-player-turn-and-movement) — NOT PLANNED (URGENT INSERTION)
+Plan: —
+Status: Phase 03.1 inserted, pending /gsd-plan-phase 03.1
+Last activity: 2026-05-18 -- Phase 03.1 inserted after Phase 03 (URGENT)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -73,6 +73,10 @@ Recent decisions affecting current work:
 
 None yet.
 
+### Roadmap Evolution
+
+- Phase 03.1 inserted after Phase 03 (URGENT) — fix dungeon grid layout, enemy intent visibility during player turn, and movement
+
 ### Blockers/Concerns
 
 - [Open question] Dungeon navigation UX: tile-based free movement vs. Dream Quest-style room-node click-to-travel — decide before Phase 3 begins; affects TileMapLayer complexity and fog-of-war scope
@@ -87,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-18T10:23:28.296Z
-Stopped at: Phase 3 UI-SPEC approved
-Resume file: None
+Last session: 2026-05-18T17:03:12.469Z
+Stopped at: Phase 03.1 context gathered
+Resume file: .planning/phases/03.1-fix-dungeon-grid-layout-enemy-intent-visibility-during-playe/03.1-CONTEXT.md
