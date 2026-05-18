@@ -550,6 +550,15 @@ func _on_restart_timer_timeout() -> void:
 	## Guard: node may have been freed if the scene exited while the timer was pending.
 	if not is_instance_valid(self):
 		return
+	## CR-01 fix: DungeonScene is freed before combat_ended fires, so _on_combat_ended()
+	## is an unreachable dead path. Persist the cleared room ID into RunData here instead,
+	## using GameState.pending_room_id that DungeonScene set before the scene transition.
+	var victory: bool = (enemy_entity != null and enemy_entity.hp <= 0)
+	if victory:
+		var room_id: int = GameState.pending_room_id
+		if room_id != -1 and not RunData.cleared_rooms.has(room_id):
+			RunData.cleared_rooms.append(room_id)
+	GameState.pending_room_id = -1  # consume
 	# Phase 3: return to dungeon after combat instead of reloading combat scene.
 	# Per RESEARCH.md Open Question 1 resolution.
 	GameState.transition_to(GameState.Phase.DUNGEON, "res://scenes/dungeon/dungeon_scene.tscn")

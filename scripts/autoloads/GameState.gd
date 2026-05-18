@@ -11,6 +11,12 @@ var current_phase: Phase = Phase.MAIN_MENU
 ## Cleared by CombatScene._ready() immediately after reading (consume-once pattern).
 var pending_enemy: EnemyData = null
 
+## Pending room ID for the combat transition (CR-01 fix).
+## Set by DungeonScene._handle_room_entry() before transitioning to combat.
+## Read by CombatScene._on_restart_timer_timeout() to persist cleared state to RunData.
+## Reset to -1 after consumption.
+var pending_room_id: int = -1
+
 ## Transition to a new game phase and optionally swap the scene.
 ## All scene transitions in the game MUST go through this method.
 func transition_to(phase: Phase, scene_path: String = "") -> void:

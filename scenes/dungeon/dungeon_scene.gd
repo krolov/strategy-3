@@ -127,6 +127,12 @@ func _load_floor(floor_num: int) -> void:
 	## Assign enemy IDs to combat rooms.
 	_assign_enemy_ids()
 
+	## CR-01: Restore cleared state from RunData.cleared_rooms so exploration persists
+	## across DungeonScene reloads caused by change_scene_to_file().
+	for room in _rooms:
+		if RunData.cleared_rooms.has(room["id"]):
+			room["cleared"] = true
+
 	## Build lookup dictionaries.
 	for room in _rooms:
 		_rooms_by_id[room["id"]] = room
@@ -320,6 +326,8 @@ func _handle_room_entry(room: Dictionary) -> void:
 				var enemy_res: EnemyData = load("res://data/enemies/" + enemy_id + ".tres")
 				if enemy_res != null:
 					GameState.pending_enemy = enemy_res
+				## CR-01: persist room ID so CombatScene can mark it cleared after victory.
+				GameState.pending_room_id = room.get("id", -1)
 				_can_move = false
 				GameState.transition_to(GameState.Phase.COMBAT,
 					"res://scenes/combat/combat_scene.tscn")
@@ -327,6 +335,8 @@ func _handle_room_entry(room: Dictionary) -> void:
 			var enemy_res: EnemyData = load("res://data/enemies/dungeon_boss.tres")
 			if enemy_res != null:
 				GameState.pending_enemy = enemy_res
+			## CR-01: persist room ID so CombatScene can mark it cleared after victory.
+			GameState.pending_room_id = room.get("id", -1)
 			_can_move = false
 			GameState.transition_to(GameState.Phase.COMBAT,
 				"res://scenes/combat/combat_scene.tscn")
@@ -341,11 +351,14 @@ func _handle_room_entry(room: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 
 ## Called when CombatScene emits Events.combat_ended(victory).
-## DungeonScene was NOT freed — it is still in tree; GameState.transition_to returned to it.
+## NOTE: DungeonScene IS freed by change_scene_to_file() before this signal fires.
+## The is_instance_valid(self) guard below will return false in that path, so this
+## handler only fires when DungeonScene remains in tree (e.g. future Option-A overlay model).
+## CR-01 fix: cleared-room state is persisted into RunData.cleared_rooms by CombatScene's
+## _on_restart_timer_timeout() path; DungeonScene._load_floor() restores it on next load.
 func _on_combat_ended(victory: bool) -> void:
 	if not is_instance_valid(self):
 		return
-	_can_move = true
 	if not victory:
 		## Player died — run ends. Phase 6 will handle proper death screen.
 		## For Phase 3: transition to DEATH phase (no scene yet — stays in dungeon).
@@ -354,6 +367,9 @@ func _on_combat_ended(victory: bool) -> void:
 	## Mark the last-entered room as cleared.
 	if _last_entered_room_id != -1 and _rooms_by_id.has(_last_entered_room_id):
 		_rooms_by_id[_last_entered_room_id]["cleared"] = true
+		## Persist to RunData so the cleared state survives scene transitions (CR-01).
+		if not RunData.cleared_rooms.has(_last_entered_room_id):
+			RunData.cleared_rooms.append(_last_entered_room_id)
 		## Also update the rooms array entry.
 		for i in range(_rooms.size()):
 			if _rooms[i]["id"] == _last_entered_room_id:
@@ -364,6 +380,7 @@ func _on_combat_ended(victory: bool) -> void:
 	## Check for run victory (boss defeated on floor 3).
 	if RunData.floor == 3 and _rooms_by_id.get(_last_entered_room_id, {}).get("type", "") == "boss":
 		_show_victory_overlay()
+	_can_move = true
 
 # ---------------------------------------------------------------------------
 # Victory overlay (UI-SPEC §Copywriting)

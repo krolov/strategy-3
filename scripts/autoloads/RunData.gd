@@ -11,6 +11,9 @@ var deck: Array[String] = []         ## card IDs — never Resource objects
 var relics: Array[String] = []       ## relic IDs — never Resource objects
 var dungeon_seed: int = 0
 var status_effects: Dictionary = {}  ## e.g. {"strength": 2, "poison": 0}
+## Cleared combat/boss room IDs — persisted across scene transitions (CR-01 fix).
+## DungeonScene writes to this before transitioning; reads on each _load_floor().
+var cleared_rooms: Array[int] = []
 
 ## Resets all fields for a fresh run. Call when starting a new game.
 func reset_for_new_run(starting_hp: int = 80) -> void:
@@ -22,6 +25,7 @@ func reset_for_new_run(starting_hp: int = 80) -> void:
 	relics = []
 	dungeon_seed = randi()
 	status_effects = {}
+	cleared_rooms = []
 
 ## Populates fields from a saved Dictionary. Uses .get(key, default) for forward-compatibility:
 ## missing keys (from older saves) silently take the default rather than crashing.
@@ -37,3 +41,4 @@ func populate_from_save(data: Dictionary) -> void:
 	relics.assign(data.get("relics", []))
 	dungeon_seed = data.get("dungeon_seed", 0)
 	status_effects = data.get("status_effects", {})
+	cleared_rooms.assign(data.get("cleared_rooms", []))
