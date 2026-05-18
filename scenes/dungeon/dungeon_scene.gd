@@ -458,7 +458,7 @@ func _update_hud() -> void:
 ## Assigns enemy IDs to combat rooms using seeded RNG for reproducibility.
 func _assign_enemy_ids() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = max(1, RunData.dungeon_seed + RunData.floor + 999)   ## different offset from BSP seed
+	rng.seed = max(1, RunData.dungeon_seed + RunData.floor * 1000 + 999)   ## WR-04: *1000 matches CombatScene pattern; +floor alone gives nearly identical sequences per floor
 	for room in _rooms:
 		if room.get("type", "") == "combat":
 			var idx: int = rng.randi_range(0, ENEMY_IDS.size() - 1)
