@@ -90,6 +90,7 @@ func test_combat_room_enemy_is_valid_enemy_data() -> void:
 func test_combat_room_disables_movement() -> void:
 	var room: Dictionary = _first_room_of_type("combat")
 	if room.is_empty(): pending("no combat room"); return
+	_scene._last_entered_room_id = -1
 	_scene._on_player_moved(room["rect"].get_center() as Vector2i)
 	assert_false(_scene._can_move, "_can_move must be false during combat transition")
 

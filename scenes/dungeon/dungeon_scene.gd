@@ -162,8 +162,12 @@ func _load_floor(floor_num: int) -> void:
 		var start_room: Dictionary = _rooms[0]
 		var start_center: Vector2i = start_room["rect"].get_center() as Vector2i
 		player_token.position = Vector2(start_center) * TILE_SIZE
-		## Reveal the starting room immediately so the player knows where they are.
-		_on_player_moved(start_center)
+		## Reveal the starting room immediately (D-G-04) — update fog only,
+		## do NOT call _on_player_moved() which would trigger combat entry.
+		_update_fog(start_center)
+		_update_hud()
+		_last_entered_room_id = _room_cell_map.get(start_center, -1)
+		_show_room_icon(start_room, true)
 
 	## Update camera limits.
 	var map_px := MAP_SIZE * TILE_SIZE
