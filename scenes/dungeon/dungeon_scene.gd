@@ -152,11 +152,18 @@ func _load_floor(floor_num: int) -> void:
 	## Spawn room icons.
 	_spawn_room_icons()
 
+	## Dream Quest style: show all room silhouettes ("?") from the start so the player
+	## can see the full map structure and plan their route.
+	for room in _rooms:
+		_show_silhouette(room)
+
 	## Place player at start position (first room center).
 	if not _rooms.is_empty():
 		var start_room: Dictionary = _rooms[0]
 		var start_center: Vector2i = start_room["rect"].get_center() as Vector2i
 		player_token.position = Vector2(start_center) * TILE_SIZE
+		## Reveal the starting room immediately so the player knows where they are.
+		_on_player_moved(start_center)
 
 	## Update camera limits.
 	var map_px := MAP_SIZE * TILE_SIZE
@@ -188,6 +195,10 @@ func _render_dungeon(result: Dictionary) -> void:
 	for x in range(MAP_SIZE.x):
 		for y in range(MAP_SIZE.y):
 			fog_layer.set_cell(Vector2i(x, y), TILE_SOURCE, FOG_ATLAS)
+
+	## Dream Quest style: corridors are always visible so the player can navigate.
+	for cell in result.get("corridor_tiles", []):
+		fog_layer.erase_cell(cell)
 
 # ---------------------------------------------------------------------------
 # Fog of war (RESEARCH.md Pattern 3, D-03)
@@ -239,26 +250,19 @@ func _show_silhouette(room: Dictionary) -> void:
 
 func _spawn_room_icons() -> void:
 	for room in _rooms:
-		var icon_container := Control.new()
+		var icon_container := Node2D.new()                          ## D-G-01: Node2D preserves position
 		icon_container.name = "RoomIcon_%d" % room["id"]
 		var room_center_world: Vector2 = (Vector2(room["rect"].get_center()) * TILE_SIZE)
-		icon_container.position = room_center_world - Vector2(8, 24)  ## centered above room center
-		icon_container.custom_minimum_size = Vector2(48, 48)  ## 2xl minimum touch target per UI-SPEC
-		icon_container.visible = false  ## hidden until fog reveals
+		icon_container.position = room_center_world - Vector2(8, 24)  ## sm left, lg up above center
+		icon_container.visible = false                              ## hidden until fog reveals
 
-		var icon_rect := ColorRect.new()
-		icon_rect.name = "IconRect"
-		icon_rect.size = Vector2(16, 16)
-		icon_rect.color = ROOM_ICON_COLORS.get("unknown", Color.WHITE)
-
-		var icon_label := Label.new()
+		var icon_label := Label.new()                              ## D-G-02: Label only, no ColorRect
 		icon_label.name = "IconLabel"
 		icon_label.text = "?"
 		icon_label.add_theme_font_size_override("font_size", 12)
-		icon_label.add_theme_color_override("font_color", Color(0.918, 0.918, 0.918, 1))
-		icon_label.position = Vector2(0, 18)
+		icon_label.add_theme_color_override("font_color", ROOM_ICON_COLORS["unknown"])
+		## No position offset on label — Node2D owns the world offset; label at (0,0) relative.
 
-		icon_container.add_child(icon_rect)
 		icon_container.add_child(icon_label)
 		room_icon_layer.add_child(icon_container)
 
@@ -271,18 +275,18 @@ func _show_room_icon(room: Dictionary, revealed: bool) -> void:
 	if icon_container == null:
 		return
 	icon_container.visible = true
-	var icon_rect: ColorRect = icon_container.get_node_or_null("IconRect")
 	var icon_label: Label = icon_container.get_node_or_null("IconLabel")
-	if icon_rect == null or icon_label == null:
+	if icon_label == null:                                ## D-G-02: guard only on Label
 		return
 	if revealed:
 		var type_key: String = room["type"]
 		if type_key == "combat" and room.get("cleared", false):
 			type_key = "combat_cleared"
-		icon_rect.color = ROOM_ICON_COLORS.get(type_key, Color.WHITE)
+		icon_label.add_theme_color_override("font_color",  ## D-G-02: color on Label, not ColorRect
+			ROOM_ICON_COLORS.get(type_key, Color.WHITE))
 		icon_label.text = ROOM_ICON_LABELS.get(room["type"], "?")
 	else:
-		icon_rect.color = ROOM_ICON_COLORS["unknown"]
+		icon_label.add_theme_color_override("font_color", ROOM_ICON_COLORS["unknown"])
 		icon_label.text = "?"
 
 # ---------------------------------------------------------------------------
