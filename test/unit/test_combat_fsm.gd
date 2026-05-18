@@ -56,3 +56,36 @@ func test_status_phase_does_not_touch_block() -> void:
 	_run_status_phase_on(entity)
 	assert_eq(entity.status_effects["block"], 7, "Block must NOT be decremented in STATUS_PHASE (D-11)")
 
+# ---------------------------------------------------------------------------
+# Phase 03.1 — D-I-01/D-I-02/D-I-05 intent display tests (scene-level)
+# ---------------------------------------------------------------------------
+
+const _CombatScenePacked = preload("res://scenes/combat/combat_scene.tscn")
+
+func test_refresh_intent_display_function_exists() -> void:
+	var scene = _CombatScenePacked.instantiate()
+	add_child_autoqfree(scene)
+	await get_tree().process_frame
+	assert_true(scene.has_method("_refresh_intent_display"),
+		"_refresh_intent_display() must exist on CombatScene after D-I-02 refactor")
+
+func test_player_turn_start_shows_intent_display() -> void:
+	var scene = _CombatScenePacked.instantiate()
+	add_child_autoqfree(scene)
+	await get_tree().process_frame
+	var display = scene.get_node_or_null("EnemyArea/EnemyPanel/EnemyIntentDisplay")
+	if display == null: pending("EnemyIntentDisplay node not wired in tscn"); return
+	assert_true(display.visible,
+		"enemy_intent_display must be visible after combat starts (PLAYER_TURN per D-I-01)")
+
+func test_skip_draw_true_does_not_show_intent_display() -> void:
+	var scene = _CombatScenePacked.instantiate()
+	add_child_autoqfree(scene)
+	await get_tree().process_frame
+	var display = scene.get_node_or_null("EnemyArea/EnemyPanel/EnemyIntentDisplay")
+	if display == null: pending("EnemyIntentDisplay node not wired in tscn"); return
+	display.visible = false
+	scene._start_player_turn(true)
+	assert_false(display.visible,
+		"skip_draw=true must NOT show intent display (D-I-05)")
+
