@@ -172,12 +172,31 @@ text = "Discard: 0"
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.918, 0.918, 0.918, 1)
 
+[node name="RelicRow" type="HBoxContainer" parent="ActionBar"]
+layout_mode = 2
+size_flags_vertical = 4
+add_theme_constant_override "separation" = 4
+
+[node name="DeckButton" type="Button" parent="ActionBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 44)
+size_flags_vertical = 4
+text = "Deck (0)"
+theme_override_font_sizes/font_size = 12
+
 [node name="EndTurnButton" type="Button" parent="ActionBar"]
 layout_mode = 2
 custom_minimum_size = Vector2(120, 44)
 size_flags_vertical = 4
 text = "End Turn"
 theme_override_colors/font_color = Color(0.918, 0.918, 0.918, 1)
+
+[node name="CreditsLabel" type="Label" parent="PlayerArea"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "0 cr"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1)
 
 [node name="ResultLabel" type="Label" parent="."]
 layout_mode = 1
@@ -194,5 +213,57 @@ theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.918, 0.918, 0.918, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DeckViewerLayer" type="CanvasLayer" parent="."]
+layer = 100
+visible = false
+
+[node name="Backdrop" type="ColorRect" parent="DeckViewerLayer"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+mouse_filter = 1
+
+[node name="DeckPanel" type="Panel" parent="DeckViewerLayer"]
+custom_minimum_size = Vector2(360, 480)
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -240.0
+offset_right = 180.0
+offset_bottom = 240.0
+
+[node name="PanelVBox" type="VBoxContainer" parent="DeckViewerLayer/DeckPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+add_theme_constant_override "separation" = 8
+
+[node name="TitleRow" type="HBoxContainer" parent="DeckViewerLayer/DeckPanel/PanelVBox"]
+add_theme_constant_override "separation" = 8
+
+[node name="TitleLabel" type="Label" parent="DeckViewerLayer/DeckPanel/PanelVBox/TitleRow"]
+text = "Your Deck — 0 cards"
+theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+
+[node name="CloseButton" type="Button" parent="DeckViewerLayer/DeckPanel/PanelVBox/TitleRow"]
+text = "X"
+custom_minimum_size = Vector2(32, 32)
+
+[node name="Divider" type="HSeparator" parent="DeckViewerLayer/DeckPanel/PanelVBox"]
+
+[node name="CardList" type="ScrollContainer" parent="DeckViewerLayer/DeckPanel/PanelVBox"]
+size_flags_vertical = 3
+
+[node name="CardListVBox" type="VBoxContainer" parent="DeckViewerLayer/DeckPanel/PanelVBox/CardList"]
+add_theme_constant_override "separation" = 4
+
+[node name="EmptyLabel" type="Label" parent="DeckViewerLayer/DeckPanel/PanelVBox"]
+text = "Your deck is empty."
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.533, 0.533, 0.533, 1)
+visible = false
 
 [connection signal="pressed" from="ActionBar/EndTurnButton" to="." method="_on_end_turn_pressed"]

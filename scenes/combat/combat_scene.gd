@@ -93,6 +93,15 @@ const COMBAT_END_DELAY: float = 1.5
 @onready var intent_icon: ColorRect = $EnemyArea/EnemyPanel/EnemyIntentDisplay/IntentIcon
 @onready var intent_label: Label = $EnemyArea/EnemyPanel/EnemyIntentDisplay/IntentLabel
 @onready var result_label: Label = $ResultLabel
+## Phase 4: deck viewer, relic row, credits display (Plan 07).
+@onready var deck_viewer_layer: CanvasLayer = $DeckViewerLayer
+@onready var card_list_vbox: VBoxContainer = $DeckViewerLayer/DeckPanel/PanelVBox/CardList/CardListVBox
+@onready var deck_viewer_title: Label = $DeckViewerLayer/DeckPanel/PanelVBox/TitleRow/TitleLabel
+@onready var deck_close_btn: Button = $DeckViewerLayer/DeckPanel/PanelVBox/TitleRow/CloseButton
+@onready var deck_viewer_empty_label: Label = $DeckViewerLayer/DeckPanel/PanelVBox/EmptyLabel
+@onready var relic_row: HBoxContainer = $ActionBar/RelicRow
+@onready var credits_label: Label = $PlayerArea/CreditsLabel
+@onready var deck_button: Button = $ActionBar/DeckButton
 
 # ---------------------------------------------------------------------------
 # Entity and game-loop state
@@ -150,6 +159,11 @@ func _ready() -> void:
 			{"type": "block",    "value": 5},
 			{"type": "weakness", "value": 1}
 		]
+	## Phase 4: deck viewer and relic HUD button connections (Plan 07).
+	if deck_button != null:
+		deck_button.pressed.connect(_on_deck_button_pressed)
+	if deck_close_btn != null:
+		deck_close_btn.pressed.connect(func(): deck_viewer_layer.visible = false)
 	_start_combat()
 
 # ---------------------------------------------------------------------------
@@ -193,6 +207,9 @@ func _start_combat() -> void:
 	discard_pile.clear()
 	hand.clear()
 
+	## Phase 4: apply relic combat-start effects (D-R-01, RELI-01).
+	RelicRegistry.apply_combat_start_effects(player_entity)
+
 	## Begin combat.
 	_set_state(State.PLAYER_TURN)
 
@@ -235,8 +252,14 @@ func _start_player_turn(skip_draw: bool = false) -> void:
 		## D-06: Energy refills fully each turn; unused energy burns.
 		current_energy = max_energy
 
-		## D-05: Draw 5 cards at turn start.
-		_draw_cards(5)
+		## Phase 4: apply relic turn-start effects (energy_crystal, ancient_tome first turn).
+		var relic_bonuses: Dictionary = RelicRegistry.apply_turn_start_effects()
+		current_energy += relic_bonuses.get("extra_energy", 0)
+		## extra_draws: added to draw count below.
+		var extra_draws: int = relic_bonuses.get("extra_draws", 0)
+
+		## D-05: Draw 5 cards at turn start (plus any relic bonus draws).
+		_draw_cards(5 + extra_draws)
 
 		## D-I-02: Show intent at every genuine turn start so player can see upcoming attack.
 		_refresh_intent_display()
@@ -277,6 +300,9 @@ func _handle_card_click(card_data: CardData) -> void:
 
 	## Emit signal for listeners (e.g., RunData stats, UI).
 	Events.card_played.emit(card_data)
+
+	## Phase 4: serpent_fang relic — first attack played each combat applies 1 Weakness (D-R-03).
+	RelicRegistry.serpent_fang_check(card_data, enemy_entity)
 
 	## Move card ID to discard pile.
 	discard_pile.append(card_data.id)
@@ -737,6 +763,15 @@ func _update_ui() -> void:
 		discard_count_label.text = "Discard: %d" % discard_pile.size()
 	if enemy_name_label and enemy_data:
 		enemy_name_label.text = enemy_data.enemy_name
+	## Phase 4: credits display (ECON-01).
+	if credits_label != null:
+		credits_label.text = "%d cr" % RunData.credits
+	## Phase 4: deck button count (UI-04).
+	if deck_button != null:
+		var total: int = draw_pile.size() + hand.size() + discard_pile.size()
+		deck_button.text = "Deck (%d)" % total
+	## Phase 4: relic row (RELI-03).
+	_update_relic_row()
 
 ## Hides the intent display (called after ENEMY_TURN completes and at COMBAT_END).
 func _clear_intent_display() -> void:
@@ -780,6 +815,61 @@ func _animate_card_play(card_data: CardData) -> void:
 		if child is CardUI and child.card_data == card_data:
 			child.animate_play_and_free()
 			return
+
+## Phase 4: Toggle deck viewer overlay (UI-04, D-DV-01).
+func _on_deck_button_pressed() -> void:
+	if deck_viewer_layer == null:
+		return
+	if deck_viewer_layer.visible:
+		deck_viewer_layer.visible = false
+	else:
+		_populate_deck_viewer()
+		deck_viewer_layer.visible = true
+
+## Populates the deck viewer with current RunData.deck contents.
+func _populate_deck_viewer() -> void:
+	if card_list_vbox == null or deck_viewer_title == null:
+		return
+	for child in card_list_vbox.get_children():
+		child.queue_free()
+	deck_viewer_title.text = "Your Deck — %d cards" % RunData.deck.size()
+	if deck_viewer_empty_label != null:
+		deck_viewer_empty_label.visible = RunData.deck.is_empty()
+	for card_id in RunData.deck:
+		var card: CardData = CardRegistry.get_card(card_id)
+		if card == null:
+			continue
+		var row := Label.new()
+		row.text = "%s  %d cr  · %s" % [card.card_name, card.cost, card.description]
+		row.add_theme_font_size_override("font_size", 14)
+		card_list_vbox.add_child(row)
+
+## Phase 4: Populate relic HUD row with active relics (RELI-03).
+func _update_relic_row() -> void:
+	if relic_row == null:
+		return
+	for child in relic_row.get_children():
+		child.queue_free()
+	var count: int = 0
+	for relic_id in RunData.relics:
+		if count >= 6:  ## UI-SPEC max 6 visible (Surface 3 constraint)
+			break
+		var relic: RelicData = RelicRegistry.get_relic(relic_id)
+		if relic == null:
+			continue
+		var icon := ColorRect.new()
+		icon.color = relic.placeholder_color
+		icon.custom_minimum_size = Vector2(24, 24)
+		icon.tooltip_text = "%s — %s" % [relic.relic_name, relic.description]
+		relic_row.add_child(icon)
+		count += 1
+
+## Phase 4: Escape key closes deck viewer overlay (T-04-07-01).
+func _input(event: InputEvent) -> void:
+	if deck_viewer_layer != null and deck_viewer_layer.visible:
+		if event.is_action_pressed("ui_cancel"):
+			deck_viewer_layer.visible = false
+			get_viewport().set_input_as_handled()
 
 ## Phase 4: Shows a floating "+N cr" label after combat victory (UI-SPEC §Surface 6).
 ## Uses bind_node() Tween — never await (Pitfall 2 pattern).
