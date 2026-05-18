@@ -1,6 +1,8 @@
 class_name DungeonScene
 extends Node2D
 
+const RelicData = preload("res://scripts/resources/relic_data.gd")
+
 ## DungeonScene — exploration controller.
 ## Consumes BSPGenerator output; renders via TileMapLayer; manages fog, player movement,
 ## room entry detection, and DungeonScene ↔ CombatScene transitions.

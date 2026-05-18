@@ -24,7 +24,7 @@ func test_save_run_and_load_run_preserves_all_fields() -> void:
 	## Arrange — set non-default values for all 8 fields
 	RunData.hp = 45
 	RunData.max_hp = 80
-	RunData.gold = 150
+	RunData.credits = 150
 	RunData.floor = 2
 	RunData.deck = ["strike", "defend", "bash"]
 	RunData.relics = ["burning_blood"]
@@ -38,7 +38,7 @@ func test_save_run_and_load_run_preserves_all_fields() -> void:
 	## Assert — every field must survive the round-trip
 	assert_eq(loaded.get("hp"), 45, "hp must survive round-trip")
 	assert_eq(loaded.get("max_hp"), 80, "max_hp must survive round-trip")
-	assert_eq(loaded.get("gold"), 150, "gold must survive round-trip")
+	assert_eq(loaded.get("credits"), 150, "credits must survive round-trip")
 	assert_eq(loaded.get("floor"), 2, "floor must survive round-trip")
 	assert_eq(loaded.get("deck"), ["strike", "defend", "bash"], "deck must survive round-trip")
 	assert_eq(loaded.get("relics"), ["burning_blood"], "relics must survive round-trip")

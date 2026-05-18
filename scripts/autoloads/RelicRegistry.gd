@@ -1,5 +1,7 @@
 extends Node
 
+const RelicData = preload("res://scripts/resources/relic_data.gd")
+
 ## RelicRegistry — 7th autoload. Mirrors CardRegistry exactly.
 ## Preloads all relic .tres at boot; provides get_relic(id) lookup.
 ## Owns relic passive effect application (combat_start, turn_start, room_entered, card_played).

@@ -1,5 +1,7 @@
 extends Control
 
+const RelicData = preload("res://scripts/resources/relic_data.gd")
+
 ## CombatScene — full FSM game loop coordinator for card-based combat.
 ## Owns all state transitions, entity state, energy, hand/draw/discard management,
 ## card play resolution, enemy turn execution, status phase, and combat end detection.
