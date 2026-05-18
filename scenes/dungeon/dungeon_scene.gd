@@ -53,6 +53,15 @@ const ENEMY_IDS: Array = ["goblin", "orc_warrior", "witch", "shield_guard", "cur
 @onready var floor_label: Label = $HUD/FloorIndicatorPanel/FloorLabel
 @onready var player_hp_bar: ProgressBar = $HUD/PlayerHPBar
 @onready var player_hp_label: Label = $HUD/PlayerHPBar/HPLabel
+## Phase 4: economy HUD, relic row, deck viewer (RELI-03, UI-04, ECON-01).
+@onready var deck_viewer_layer: CanvasLayer = $DeckViewerLayer
+@onready var card_list_vbox: VBoxContainer = $DeckViewerLayer/DeckPanel/PanelVBox/CardList/CardListVBox
+@onready var deck_viewer_title: Label = $DeckViewerLayer/DeckPanel/PanelVBox/TitleRow/TitleLabel
+@onready var deck_close_btn: Button = $DeckViewerLayer/DeckPanel/PanelVBox/TitleRow/CloseButton
+@onready var deck_viewer_empty_label: Label = $DeckViewerLayer/DeckPanel/PanelVBox/EmptyLabel
+@onready var relic_row: HBoxContainer = $HUD/RelicRow
+@onready var credits_label_node: Label = $HUD/CreditsLabel
+@onready var deck_button: Button = $HUD/DeckButton
 
 # ---------------------------------------------------------------------------
 # Runtime state
@@ -90,6 +99,11 @@ var _can_move: bool = true
 func _ready() -> void:
 	## Connect combat_ended signal to resume dungeon after combat.
 	Events.combat_ended.connect(_on_combat_ended)
+	## Phase 4: deck viewer and relic HUD connections.
+	if deck_button != null:
+		deck_button.pressed.connect(_on_deck_button_pressed)
+	if deck_close_btn != null:
+		deck_close_btn.pressed.connect(func(): deck_viewer_layer.visible = false)
 	_load_floor(RunData.floor)
 
 func _exit_tree() -> void:
@@ -458,6 +472,14 @@ func _update_hud() -> void:
 		player_hp_bar.value = RunData.hp
 	if player_hp_label != null:
 		player_hp_label.text = "%d / %d HP" % [RunData.hp, RunData.max_hp]
+	## Phase 4: credits display (ECON-01).
+	if credits_label_node != null:
+		credits_label_node.text = "%d cr" % RunData.credits
+	## Phase 4: deck button count.
+	if deck_button != null:
+		deck_button.text = "Deck (%d)" % RunData.deck.size()
+	## Phase 4: relic row.
+	_update_relic_row()
 
 # ---------------------------------------------------------------------------
 # Enemy ID assignment for combat rooms
@@ -483,3 +505,69 @@ func _assign_enemy_ids() -> void:
 					room["loot_card_id"] = ""
 			else:
 				room["loot_card_id"] = ""
+
+# ---------------------------------------------------------------------------
+# Deck viewer overlay (UI-04, D-DV-01)
+# ---------------------------------------------------------------------------
+
+## Phase 4: Toggle deck viewer overlay (UI-04, D-DV-01).
+func _on_deck_button_pressed() -> void:
+	if deck_viewer_layer == null:
+		return
+	if deck_viewer_layer.visible:
+		deck_viewer_layer.visible = false
+	else:
+		_populate_deck_viewer()
+		deck_viewer_layer.visible = true
+
+## Populates the deck viewer with current RunData.deck contents.
+func _populate_deck_viewer() -> void:
+	if card_list_vbox == null or deck_viewer_title == null:
+		return
+	for child in card_list_vbox.get_children():
+		child.queue_free()
+	deck_viewer_title.text = "Your Deck — %d cards" % RunData.deck.size()
+	if deck_viewer_empty_label != null:
+		deck_viewer_empty_label.visible = RunData.deck.is_empty()
+	for card_id in RunData.deck:
+		var card: CardData = CardRegistry.get_card(card_id)
+		if card == null:
+			continue
+		var row := Label.new()
+		row.text = "%s  %d cr  · %s" % [card.card_name, card.cost, card.description]
+		row.add_theme_font_size_override("font_size", 14)
+		card_list_vbox.add_child(row)
+
+# ---------------------------------------------------------------------------
+# Relic HUD row (RELI-03)
+# ---------------------------------------------------------------------------
+
+## Phase 4: Populate relic HUD row with active relics (RELI-03).
+func _update_relic_row() -> void:
+	if relic_row == null:
+		return
+	for child in relic_row.get_children():
+		child.queue_free()
+	var count: int = 0
+	for relic_id in RunData.relics:
+		if count >= 6:  ## UI-SPEC max 6 visible
+			break
+		var relic: RelicData = RelicRegistry.get_relic(relic_id)
+		if relic == null:
+			continue
+		var icon := ColorRect.new()
+		icon.color = relic.placeholder_color
+		icon.custom_minimum_size = Vector2(24, 24)
+		icon.tooltip_text = "%s — %s" % [relic.relic_name, relic.description]
+		relic_row.add_child(icon)
+		count += 1
+
+# ---------------------------------------------------------------------------
+# Input handling for deck viewer close (T-04-08-01 mitigation)
+# ---------------------------------------------------------------------------
+
+func _input(event: InputEvent) -> void:
+	if deck_viewer_layer != null and deck_viewer_layer.visible:
+		if event.is_action_pressed("ui_cancel"):
+			deck_viewer_layer.visible = false
+			get_viewport().set_input_as_handled()
