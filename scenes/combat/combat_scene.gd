@@ -231,6 +231,9 @@ func _start_player_turn(skip_draw: bool = false) -> void:
 		## D-05: Draw 5 cards at turn start.
 		_draw_cards(5)
 
+		## D-I-02: Show intent at every genuine turn start so player can see upcoming attack.
+		_refresh_intent_display()
+
 	## Re-enable controls (Pitfall 3: button must be enabled only in PLAYER_TURN).
 	if end_turn_button != null:
 		end_turn_button.disabled = false
@@ -352,7 +355,7 @@ func _on_end_turn_pressed() -> void:
 # ENEMY_INTENT
 # ---------------------------------------------------------------------------
 
-func _show_enemy_intent() -> void:
+func _refresh_intent_display() -> void:
 	current_intent = _get_current_intent()
 	## Show intent UI.
 	if enemy_intent_display:
@@ -404,8 +407,6 @@ func _show_enemy_intent() -> void:
 				banner.add_child(banner_label)
 				$EnemyArea.add_child(banner)
 				## CR-03: kill any existing telegraph tween before creating a new one.
-				## The 999-loop tween was never stored or killed, allowing multiple tweens
-				## to fight each other if telegraph fired more than once.
 				if _telegraph_tween != null and _telegraph_tween.is_valid():
 					_telegraph_tween.kill()
 				_telegraph_tween = create_tween().bind_node(self)
@@ -415,6 +416,9 @@ func _show_enemy_intent() -> void:
 			_:
 				intent_icon.color = Color(0.533, 0.533, 0.533, 1)
 				intent_label.text = "???"
+
+func _show_enemy_intent() -> void:
+	_refresh_intent_display()   ## D-I-03: call extracted function first
 	## Disable end turn button during intent display.
 	if end_turn_button:
 		end_turn_button.disabled = true
