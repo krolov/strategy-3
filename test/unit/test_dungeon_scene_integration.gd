@@ -269,3 +269,44 @@ func _first_room_of_type(room_type: String) -> Dictionary:
 		if room.get("type", "") == room_type:
 			return room
 	return {}
+
+# ---------------------------------------------------------------------------
+# Phase 03.1 — D-G-01/D-G-02/D-G-03/D-G-04 regression tests
+# ---------------------------------------------------------------------------
+
+func test_room_icons_use_node2d_not_control() -> void:
+	if _scene.room_icon_layer.get_child_count() == 0:
+		pending("no room icons spawned"); return
+	var first_icon := _scene.room_icon_layer.get_child(0)
+	assert_true(first_icon is Node2D,
+		"RoomIcon container must be Node2D — Control resets position on add_child (D-G-01)")
+	assert_false(first_icon is Control,
+		"RoomIcon container must NOT be a Control node (D-G-01)")
+
+func test_room_icon_has_no_color_rect_child() -> void:
+	if _scene.room_icon_layer.get_child_count() == 0:
+		pending("no room icons spawned"); return
+	var first_icon := _scene.room_icon_layer.get_child(0)
+	var icon_rect = first_icon.get_node_or_null("IconRect")
+	assert_null(icon_rect,
+		"RoomIcon must NOT have an IconRect (ColorRect) child after D-G-02 fix")
+
+func test_room_icon_label_has_font_color_override() -> void:
+	if _scene.room_icon_layer.get_child_count() == 0:
+		pending("no room icons spawned"); return
+	var first_icon := _scene.room_icon_layer.get_child(0)
+	var icon_label: Label = first_icon.get_node_or_null("IconLabel")
+	if icon_label == null: pending("IconLabel not found in first icon"); return
+	var color: Color = icon_label.get_theme_color("font_color", "Label")
+	assert_ne(color, Color.WHITE,
+		"IconLabel must have a font_color override applied via add_theme_color_override (D-G-02)")
+
+func test_all_rooms_have_silhouette_shown_at_floor_load() -> void:
+	assert_eq(_scene._silhouette_shown.size(), _scene._rooms.size(),
+		"_silhouette_shown must cover all rooms after _load_floor() (D-G-03 loop)")
+
+func test_starting_room_revealed_on_floor_load() -> void:
+	if _scene._rooms.is_empty(): pending("no rooms generated"); return
+	var start_id: int = _scene._rooms[0]["id"]
+	assert_true(_scene._revealed_rooms.get(start_id, false),
+		"starting room must be revealed immediately on floor load via _on_player_moved (D-G-04)")
