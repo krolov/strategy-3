@@ -92,6 +92,12 @@ func _ready() -> void:
 	Events.combat_ended.connect(_on_combat_ended)
 	_load_floor(RunData.floor)
 
+func _exit_tree() -> void:
+	## WR-02: disconnect signal to prevent stale handlers if multiple DungeonScene
+	## instances ever coexist (defensive cleanup).
+	if Events.combat_ended.is_connected(_on_combat_ended):
+		Events.combat_ended.disconnect(_on_combat_ended)
+
 func _load_floor(floor_num: int) -> void:
 	## Clear existing state.
 	_rooms.clear()
