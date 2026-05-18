@@ -399,6 +399,10 @@ func _on_combat_ended(victory: bool) -> void:
 # ---------------------------------------------------------------------------
 
 func _show_victory_overlay() -> void:
+	## WR-03: assert $HUD is a Control or CanvasLayer so PRESET_FULL_RECT on the overlay
+	## computes correctly. A plain Node2D parent would produce zero-size anchors.
+	assert($HUD is CanvasLayer or $HUD is Control,
+		"DungeonScene: $HUD must be a CanvasLayer or Control for overlay to work")
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.7)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
