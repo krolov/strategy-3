@@ -434,10 +434,12 @@ func _execute_enemy_turn() -> void:
 	## D-11: Block resets at the START of the enemy's own turn.
 	enemy_entity.status_effects["block"] = 0
 
-	## Free the telegraph banner from the previous turn if present.
-	var existing_banner := $EnemyArea.get_node_or_null("TelegraphBanner")
-	if existing_banner != null:
-		existing_banner.queue_free()
+	## WR-01: free ALL TelegraphBanner children, not just the first one found.
+	## get_node_or_null() returns only the first match; get_children() catches duplicates
+	## that could accumulate from unexpected double-fires.
+	for child in $EnemyArea.get_children():
+		if child.name == "TelegraphBanner":
+			child.queue_free()
 
 	var intent: Dictionary = _get_current_intent()
 
