@@ -380,8 +380,11 @@ func _handle_room_entry(room: Dictionary) -> void:
 		"staircase":
 			RunData.floor += 1
 			_load_floor(RunData.floor)
-		"shop", "rest":
-			pass   ## Phase 4 stub — no action in Phase 3
+		"shop":
+			_can_move = false
+			GameState.transition_to(GameState.Phase.SHOP, "res://scenes/shop/shop_scene.tscn")
+		"rest":
+			pass  ## Phase 5 stub — rest site (card upgrade) not yet implemented
 
 # ---------------------------------------------------------------------------
 # Combat return (resume after combat ends)
