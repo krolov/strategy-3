@@ -410,9 +410,9 @@ func _refresh_intent_display() -> void:
 				if _telegraph_tween != null and _telegraph_tween.is_valid():
 					_telegraph_tween.kill()
 				_telegraph_tween = create_tween().bind_node(self)
+				_telegraph_tween.set_loops(3)   # CR-02: must precede any tween_property() calls
 				_telegraph_tween.tween_property(intent_icon, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
 				_telegraph_tween.tween_property(intent_icon, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
-				_telegraph_tween.set_loops(3)   # finite — 3 pulses is enough visual feedback
 			_:
 				intent_icon.color = Color(0.533, 0.533, 0.533, 1)
 				intent_label.text = "???"
