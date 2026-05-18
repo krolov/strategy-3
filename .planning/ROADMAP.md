@@ -76,7 +76,7 @@ Plans:
   6. The dungeon screen shows the current floor layout (or mini-map) so the player can orient themselves
 **Plans**: 6 plans
 Plans:
-- [ ] 03-01-PLAN.md — Foundation fixes: GameState.pending_enemy, EnemyData.phases, combat_scene.gd return path, dungeon_tileset.tres
+- [x] 03-01-PLAN.md — Foundation fixes: GameState.pending_enemy, EnemyData.phases, combat_scene.gd return path, dungeon_tileset.tres
 - [ ] 03-02-PLAN.md — BSPGenerator headless class + GUT tests (wave 0, independent)
 - [ ] 03-03-PLAN.md — New combat intent types (vulnerability, strength_buff, multi_attack, attack_and_block) + boss phase logic + tests
 - [ ] 03-04-PLAN.md — 6 enemy .tres data files (5 regular + dungeon_boss) + test_enemy_data_phases.gd
@@ -150,7 +150,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/7 | Not started | - |
 | 2. Card Combat Sandbox | 0/6 | Not started | - |
-| 3. Enemy System and Dungeon | 0/6 | Not started | - |
+| 3. Enemy System and Dungeon | 1/6 | In Progress|  |
 | 4. Economy and Relics | 0/TBD | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
 | 6. Meta-Progression and Save/Load | 0/TBD | Not started | - |
