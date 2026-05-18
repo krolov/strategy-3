@@ -7,8 +7,10 @@ extends GutTest
 # Helpers
 # ---------------------------------------------------------------------------
 
+const _BSPGeneratorScript = preload("res://scripts/dungeon/bsp_generator.gd")
+
 func _gen(seed_val: int = 42, size: Vector2i = Vector2i(60, 60)) -> Dictionary:
-	return BSPGenerator.new().generate(seed_val, size)
+	return _BSPGeneratorScript.new().generate(seed_val, size)
 
 # ---------------------------------------------------------------------------
 # test_generate_returns_required_keys
