@@ -274,8 +274,11 @@ func _handle_card_click(card_data: CardData) -> void:
 
 	## Check if combat ended due to a damage effect.
 	_check_combat_end()
-	## Check if enemy HP crossed a phase threshold (multi-phase boss).
-	_check_phase_transition()
+	## CR-02: guard phase transition — skip if combat already ended this card play.
+	## Without this guard, a killing blow triggers both _check_combat_end (→ COMBAT_END)
+	## and _check_phase_transition, leaving _phase_transitioning = true as dangling state.
+	if state != State.COMBAT_END:
+		_check_phase_transition()
 
 	## Return to PLAYER_TURN without redrawing cards (draw only happens at turn start).
 	## skip_draw=true skips block/energy reset and card draw — mid-turn resume only.
