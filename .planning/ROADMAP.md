@@ -98,17 +98,27 @@ Plans:
 - [x] 03.1-03-PLAN.md — Movement fix: KEY_* keycode match + atlas-coord wall collision + human verified
 
 ### Phase 4: Economy and Relics
-**Goal**: The in-run economy loop is complete — enemies drop gold, post-combat rewards offer card choices, the shop sells cards and relics and removes cards, and relics with real passive effects are active during runs.
+**Goal**: The in-run economy loop is complete — enemies drop credits, post-combat rewards offer card choices, the shop sells cards and relics and removes cards, and relics with real passive effects are active during runs.
 **Depends on**: Phase 3
 **Requirements**: ECON-01, ECON-02, ECON-03, RELI-01, RELI-02, RELI-03, CARD-03, CARD-04, UI-04
 **Success Criteria** (what must be TRUE):
-  1. Killing an enemy awards gold; the gold amount is visible in the combat UI and persists in RunData
+  1. Killing an enemy awards credits; the credit amount is visible in the combat UI and persists in RunData
   2. After winning a combat the player is shown a RewardScene with 3 card choices; selecting one adds the card to the deck (via deep_duplicate())
-  3. The shop offers 3-4 cards for purchase, 1-2 relics for purchase, and a card-removal service; all costs are deducted from gold correctly
+  3. The shop offers 3-4 cards for purchase, 1-2 relics for purchase, and a card-removal service; all costs are deducted from credits correctly
   4. At least 10 unique relics exist as .tres files; equipping a relic activates its passive effect during combat (e.g., starting each fight with extra Block)
   5. Relic icons with tooltips are visible in the dungeon and combat UIs during the run
   6. The player can view their full current deck at any time during a run via a deck viewer
-**Plans**: TBD
+**Plans**: 9 plans
+Plans:
+- [ ] 04-01-PLAN.md — GUT test scaffolds: test_relic_registry.gd + test_economy.gd (Wave 0, RED)
+- [ ] 04-02-PLAN.md — Infrastructure: RunData.gold→credits rename + CardRegistry.get_all_ids() + GameState.pending_loot_card_id + RelicRegistry stub autoload
+- [ ] 04-03-PLAN.md — RelicData resource + RelicRegistry full implementation + 10 relic .tres files
+- [ ] 04-04-PLAN.md — 6 additional card .tres files + CardRegistry expansion (pool for rewards/shop)
+- [ ] 04-05-PLAN.md — RewardScene (tscn + gd) + CombatScene REWARD routing + DungeonScene floor loot flag
+- [ ] 04-06-PLAN.md — ShopScene (tscn + gd) + DungeonScene shop room wiring
+- [ ] 04-07-PLAN.md — CombatScene HUD: CreditsLabel + RelicRow + DeckViewerLayer + RelicRegistry hooks
+- [ ] 04-08-PLAN.md — DungeonScene HUD: CreditsLabel + RelicRow + DeckViewerLayer
+- [ ] 04-09-PLAN.md — Human verification: end-to-end economy + relic + deck viewer loop
 **UI hint**: yes
 
 ### Phase 5: Card Upgrades and Balance
@@ -164,7 +174,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundation | 0/7 | Not started | - |
 | 2. Card Combat Sandbox | 0/6 | Not started | - |
 | 3. Enemy System and Dungeon | 0/6 | Not started | - |
-| 4. Economy and Relics | 0/TBD | Not started | - |
+| 4. Economy and Relics | 0/9 | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
 | 6. Meta-Progression and Save/Load | 0/TBD | Not started | - |
 | 7. UI Shell | 0/TBD | Not started | - |
