@@ -163,8 +163,12 @@ func _start_combat() -> void:
 		enemy_entity.max_hp = 40
 	enemy_entity.hp = enemy_entity.max_hp
 
-	## Seed RNG from run dungeon seed for reproducible shuffles (CLAUDE.md anti-pattern).
-	rng.seed = RunData.dungeon_seed if RunData.dungeon_seed != 0 else 1
+	## WR-05: mix floor into seed so combats on different floors produce different shuffles.
+	## Using raw dungeon_seed alone caused floor 1 and floor 2 initial hands to be identical.
+	rng.seed = max(1, RunData.dungeon_seed + RunData.floor * 1000)
+
+	## WR-04: validate enemy phase data contract before combat begins.
+	_validate_enemy_phases()
 
 	## Build draw pile from RunData.deck; fall back to hardcoded test deck if empty (D-03).
 	var source_deck: Array[String]
@@ -625,6 +629,21 @@ func _check_phase_transition() -> void:
 		_current_phase_index = next_index
 		_enemy_intent_index = 0   # Reset cycle index for new phase
 		_phase_transitioning = true
+
+## WR-04: validate the enemy phase data contract. Logs push_warning() for:
+## - intermediate phases (not the last) with hp_threshold <= 0.0 (boss never transitions)
+## - last phase with hp_threshold != 0.0 (sentinel value required by _check_phase_transition)
+## Called from _start_combat() before the first state transition.
+func _validate_enemy_phases() -> void:
+	if enemy_data == null or enemy_data.phases.is_empty():
+		return
+	for i in range(enemy_data.phases.size() - 1):
+		var t: float = enemy_data.phases[i].get("hp_threshold", 0.0)
+		if t <= 0.0:
+			push_warning("EnemyData '%s': phase[%d].hp_threshold is %f — intermediate phases must be > 0.0" % [enemy_data.enemy_name, i, t])
+	var last_t: float = enemy_data.phases.back().get("hp_threshold", -1.0)
+	if last_t != 0.0:
+		push_warning("EnemyData '%s': last phase hp_threshold is %f — must be 0.0" % [enemy_data.enemy_name, last_t])
 
 # ---------------------------------------------------------------------------
 # CardUI lifecycle
