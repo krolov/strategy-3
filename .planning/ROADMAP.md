@@ -81,7 +81,7 @@ Plans:
 - [x] 03-03-PLAN.md — New combat intent types (vulnerability, strength_buff, multi_attack, attack_and_block) + boss phase logic + tests
 - [x] 03-04-PLAN.md — 6 enemy .tres data files (5 regular + dungeon_boss) + test_enemy_data_phases.gd
 - [x] 03-05-PLAN.md — DungeonScene: scene tree + full controller (TileMapLayer, fog, movement, room routing, HUD)
-- [ ] 03-06-PLAN.md — Human verification: full dungeon exploration + combat flow + boss phase telegraph
+- [x] 03-06-PLAN.md — Human verification: full dungeon exploration + combat flow + boss phase telegraph
 **UI hint**: yes
 
 ### Phase 4: Economy and Relics
