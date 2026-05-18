@@ -167,6 +167,7 @@ func _generate_rooms(branch: Branch, rooms: Array, floor_tiles: Array) -> void:
 # ---------------------------------------------------------------------------
 
 func _carve_corridor(from: Vector2i, to: Vector2i, out: Array) -> void:
+	out.append(from)   ## CR-03: include the origin tile so fog is erased at corridor start
 	var cur := from
 	while cur.x != to.x:
 		cur.x += sign(to.x - cur.x)
