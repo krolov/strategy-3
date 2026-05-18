@@ -89,3 +89,36 @@ func test_lucky_coin_room_entered_does_not_fire_when_not_held() -> void:
 	Events.room_entered.emit(1, "combat")
 	assert_eq(RunData.credits, 0,
 		"lucky_coin must not fire when relic is not in RunData.relics")
+
+## --- serpent_fang tests (D-R-03, Plan 07) ---
+
+func test_serpent_fang_check_applies_weakness_on_first_attack() -> void:
+	## Requires DamageEffect class to be recognized by `is` operator.
+	## If DamageEffect has class_name DamageEffect in scripts/resources/effects/damage_effect.gd,
+	## this test exercises the full path. Otherwise the check falls through and weakness is 0.
+	RunData.relics = ["serpent_fang"]
+	RelicRegistry._serpent_fang_used = false  ## reset state
+	var card_data: CardData = CardRegistry.get_card("strike")  ## strike has DamageEffect
+	assert_not_null(card_data, "strike must exist in CardRegistry")
+	var enemy: Dictionary = {"status_effects": {}}
+	RelicRegistry.serpent_fang_check(card_data, enemy)
+	assert_eq(enemy.status_effects.get("weakness", 0), 1,
+		"serpent_fang must apply 1 Weakness on first attack card played")
+
+func test_serpent_fang_check_does_not_fire_twice() -> void:
+	RunData.relics = ["serpent_fang"]
+	RelicRegistry._serpent_fang_used = false
+	var card_data: CardData = CardRegistry.get_card("strike")
+	var enemy: Dictionary = {"status_effects": {}}
+	RelicRegistry.serpent_fang_check(card_data, enemy)  ## first attack
+	RelicRegistry.serpent_fang_check(card_data, enemy)  ## second attack
+	assert_eq(enemy.status_effects.get("weakness", 0), 1,
+		"serpent_fang must apply Weakness only once per combat (not twice)")
+
+func test_serpent_fang_check_does_not_fire_when_relic_not_held() -> void:
+	RunData.relics = []
+	var card_data: CardData = CardRegistry.get_card("strike")
+	var enemy: Dictionary = {"status_effects": {}}
+	RelicRegistry.serpent_fang_check(card_data, enemy)
+	assert_false(enemy.status_effects.has("weakness"),
+		"serpent_fang must not apply Weakness when relic is not in RunData.relics")

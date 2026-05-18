@@ -301,6 +301,9 @@ func _handle_card_click(card_data: CardData) -> void:
 	## Emit signal for listeners (e.g., RunData stats, UI).
 	Events.card_played.emit(card_data)
 
+	## Phase 4: serpent_fang relic — first attack played each combat applies 1 Weakness (D-R-03).
+	RelicRegistry.serpent_fang_check(card_data, enemy_entity)
+
 	## Move card ID to discard pile.
 	discard_pile.append(card_data.id)
 
