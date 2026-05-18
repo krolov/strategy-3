@@ -34,6 +34,26 @@ class Branch:
 			return room.position + room.size / 2
 		return position + size / 2
 
+	## Returns center of the nearest actual room in this subtree.
+	## Falls back to partition center only when no room exists anywhere below.
+	func get_room_center() -> Vector2i:
+		if room != Rect2i():
+			return room.position + room.size / 2
+		if left != null and left._has_any_room():
+			return left.get_room_center()
+		if right != null and right._has_any_room():
+			return right.get_room_center()
+		return position + size / 2
+
+	func _has_any_room() -> bool:
+		if room != Rect2i():
+			return true
+		if left != null and left._has_any_room():
+			return true
+		if right != null and right._has_any_room():
+			return true
+		return false
+
 	func get_leaves() -> Array:
 		if is_leaf():
 			return [self]
@@ -161,7 +181,7 @@ func _connect_rooms(branch: Branch, corridors: Array) -> void:
 	_connect_rooms(branch.left, corridors)
 	_connect_rooms(branch.right, corridors)
 	if branch.left != null and branch.right != null:
-		_carve_corridor(branch.left.get_center(), branch.right.get_center(), corridors)
+		_carve_corridor(branch.left.get_room_center(), branch.right.get_room_center(), corridors)
 
 # ---------------------------------------------------------------------------
 # Room type assignment
@@ -174,6 +194,8 @@ func _assign_room_types(rooms: Array) -> void:
 	if rooms.is_empty():
 		return
 	var n := rooms.size()
+	# rooms[0] is always the spawn room — safe, no combat
+	rooms[0]["type"] = "rest"
 	# Reserve last index as staircase
 	if n >= 2:
 		rooms[n - 1]["type"] = "staircase"
