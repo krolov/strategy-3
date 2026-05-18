@@ -10,7 +10,7 @@ extends Node2D
 # Constants (D-04, D-07, UI-SPEC)
 # ---------------------------------------------------------------------------
 
-const TILE_SIZE: int = 32
+const TILE_SIZE: int = 16
 const REVEAL_RADIUS: int = 5           ## D-04: Manhattan distance for room icon reveal
 const ROOM_COUNT_RANGE := Vector2i(15, 20)   ## D-07 (informational — BSPGenerator owns this)
 const MAP_SIZE := Vector2i(60, 60)
@@ -157,9 +157,14 @@ func _load_floor(floor_num: int) -> void:
 	for room in _rooms:
 		_show_silhouette(room)
 
-	## Place player at start position (first room center).
+	## Place player: return to combat room if coming back from battle, else spawn room.
 	if not _rooms.is_empty():
 		var start_room: Dictionary = _rooms[0]
+		if RunData.return_room_id != -1:
+			var ret: Dictionary = _rooms_by_id.get(RunData.return_room_id, {})
+			if not ret.is_empty():
+				start_room = ret
+			RunData.return_room_id = -1
 		var start_center: Vector2i = start_room["rect"].get_center() as Vector2i
 		player_token.position = Vector2(start_center) * TILE_SIZE
 		## Reveal the starting room immediately (D-G-04) — update fog only,
@@ -209,15 +214,11 @@ func _render_dungeon(result: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 
 func _update_fog(player_cell: Vector2i) -> void:
-	## Always mark player's current tile as visited.
 	_visited_tiles[player_cell] = true
 	fog_layer.erase_cell(player_cell)
 
 	for room in _rooms:
 		var rect: Rect2i = room["rect"]
-		## CR-04: check rect containment first so large rooms are always revealed when the
-		## player stands inside them, regardless of distance to center.
-		## The old center-distance heuristic missed corners of rooms wider than REVEAL_RADIUS*2.
 		if rect.has_point(player_cell):
 			_reveal_room(room)
 		else:
@@ -235,7 +236,7 @@ func _reveal_room(room: Dictionary) -> void:
 	for x in range(room["rect"].position.x, room["rect"].end.x):
 		for y in range(room["rect"].position.y, room["rect"].end.y):
 			fog_layer.erase_cell(Vector2i(x, y))
-	_show_room_icon(room, true)   ## show type icon
+	_show_room_icon(room, true)
 
 func _show_silhouette(room: Dictionary) -> void:
 	_silhouette_shown[room["id"]] = true
@@ -300,21 +301,23 @@ func _show_room_icon(room: Dictionary, revealed: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _can_move:
 		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
 	var dir := Vector2i.ZERO
-	if event.is_action_pressed("move_right"): dir = Vector2i.RIGHT
-	elif event.is_action_pressed("move_left"):  dir = Vector2i.LEFT
-	elif event.is_action_pressed("move_up"):    dir = Vector2i.UP
-	elif event.is_action_pressed("move_down"):  dir = Vector2i.DOWN
+	match event.keycode:
+		KEY_RIGHT: dir = Vector2i.RIGHT
+		KEY_LEFT:  dir = Vector2i.LEFT
+		KEY_UP:    dir = Vector2i.UP
+		KEY_DOWN:  dir = Vector2i.DOWN
 	if dir != Vector2i.ZERO:
 		_try_move(dir)
 
 func _try_move(dir: Vector2i) -> void:
-	ray.target_position = Vector2(dir) * TILE_SIZE
-	ray.force_raycast_update()
-	if not ray.is_colliding():
+	var current_tile := floor_layer.local_to_map(player_token.position)
+	var target_tile := current_tile + dir
+	if floor_layer.get_cell_atlas_coords(target_tile) == FLOOR_ATLAS:
 		player_token.position += Vector2(dir) * TILE_SIZE
-		var cell: Vector2i = floor_layer.local_to_map(player_token.global_position)
-		_on_player_moved(cell)
+		_on_player_moved(target_tile)
 
 # ---------------------------------------------------------------------------
 # Room entry detection (RESEARCH.md Pattern 5, Pitfall 3)
@@ -346,8 +349,8 @@ func _handle_room_entry(room: Dictionary) -> void:
 				var enemy_res: EnemyData = load("res://data/enemies/" + enemy_id + ".tres")
 				if enemy_res != null:
 					GameState.pending_enemy = enemy_res
-				## CR-01: persist room ID so CombatScene can mark it cleared after victory.
 				GameState.pending_room_id = room.get("id", -1)
+				RunData.return_room_id = room.get("id", -1)
 				_can_move = false
 				GameState.transition_to(GameState.Phase.COMBAT,
 					"res://scenes/combat/combat_scene.tscn")
@@ -355,8 +358,8 @@ func _handle_room_entry(room: Dictionary) -> void:
 			var enemy_res: EnemyData = load("res://data/enemies/dungeon_boss.tres")
 			if enemy_res != null:
 				GameState.pending_enemy = enemy_res
-			## CR-01: persist room ID so CombatScene can mark it cleared after victory.
 			GameState.pending_room_id = room.get("id", -1)
+			RunData.return_room_id = room.get("id", -1)
 			_can_move = false
 			GameState.transition_to(GameState.Phase.COMBAT,
 				"res://scenes/combat/combat_scene.tscn")
