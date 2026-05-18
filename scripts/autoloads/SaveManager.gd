@@ -16,7 +16,7 @@ func save_run(run_data: RunData) -> void:
 	file.store_var({
 		"hp": run_data.hp,
 		"max_hp": run_data.max_hp,
-		"gold": run_data.gold,
+		"credits": run_data.credits,  ## Phase 4 rename: key changed from "gold" to "credits" (D-S-04).
 		"floor": run_data.floor,
 		"deck": run_data.deck,
 		"relics": run_data.relics,
