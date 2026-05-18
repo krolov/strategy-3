@@ -76,10 +76,10 @@ Plans:
   6. The dungeon screen shows the current floor layout (or mini-map) so the player can orient themselves
 **Plans**: 6 plans
 Plans:
-- [ ] 03-01-PLAN.md — Foundation fixes: GameState.pending_enemy, EnemyData.phases, combat_scene.gd return path, dungeon_tileset.tres
-- [ ] 03-02-PLAN.md — BSPGenerator headless class + GUT tests (wave 0, independent)
-- [ ] 03-03-PLAN.md — New combat intent types (vulnerability, strength_buff, multi_attack, attack_and_block) + boss phase logic + tests
-- [ ] 03-04-PLAN.md — 6 enemy .tres data files (5 regular + dungeon_boss) + test_enemy_data_phases.gd
+- [x] 03-01-PLAN.md — Foundation fixes: GameState.pending_enemy, EnemyData.phases, combat_scene.gd return path, dungeon_tileset.tres
+- [x] 03-02-PLAN.md — BSPGenerator headless class + GUT tests (wave 0, independent)
+- [x] 03-03-PLAN.md — New combat intent types (vulnerability, strength_buff, multi_attack, attack_and_block) + boss phase logic + tests
+- [x] 03-04-PLAN.md — 6 enemy .tres data files (5 regular + dungeon_boss) + test_enemy_data_phases.gd
 - [ ] 03-05-PLAN.md — DungeonScene: scene tree + full controller (TileMapLayer, fog, movement, room routing, HUD)
 - [ ] 03-06-PLAN.md — Human verification: full dungeon exploration + combat flow + boss phase telegraph
 **UI hint**: yes
