@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 3 UI-SPEC approved
-last_updated: "2026-05-18T09:58:26.208Z"
-last_activity: 2026-05-18 -- Phase 3 planning complete
+stopped_at: Phase 3 Plan 03 complete
+last_updated: "2026-05-18T10:36:03Z"
+last_activity: 2026-05-18 -- Phase 3 Plan 03 executed (new intents + boss phases TDD)
 progress:
   total_phases: 8
   completed_phases: 2
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-05-17)
 ## Current Position
 
 Phase: 3
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-05-18 -- Phase 3 planning complete
+Plan: 03 (complete)
+Status: Executing
+Last activity: 2026-05-18 -- Phase 3 Plan 03 executed
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -68,6 +68,7 @@ Recent decisions affecting current work:
 - Phase 2: Fun gate — do not start Phase 3 until 3 non-developer players want to keep playing after first run
 - Phase 2: CardEffect as subclassed Resources with `apply(context)` — not enum+match
 - Phase 6: Save two separate files (run.tres + meta.tres); use FileAccess.store_var(), never JSON
+- Phase 3 Plan 03: `phases[current_index].hp_threshold` for boss phase transition — NOT `phases[next_index]` (plan code bug fixed)
 
 ### Pending Todos
 
