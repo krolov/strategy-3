@@ -109,6 +109,11 @@ func _split_branch(branch: Branch, depth: int) -> void:
 # ---------------------------------------------------------------------------
 
 func _generate_rooms(branch: Branch, rooms: Array, floor_tiles: Array) -> void:
+	## WR-06: id_counter resets to 0 on every call — room IDs are per-generation sequential
+	## integers (0, 1, 2 … N-1). They are NOT stable cross-session identifiers.
+	## IDs are stable within a session only because get_leaves() traversal is deterministic
+	## for a given seed. Do not store these IDs in save files expecting them to match after
+	## regeneration unless the seed and traversal order are both preserved.
 	var id_counter := 0
 	for leaf in branch.get_leaves():
 		var max_w: int = leaf.size.x - ROOM_PADDING * 2
