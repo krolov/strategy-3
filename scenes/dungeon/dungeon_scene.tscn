@@ -17,13 +17,18 @@ collision_enabled = false
 [node name="PlayerToken" type="Node2D" parent="."]
 position = Vector2(0, 0)
 
+[node name="Sprite" type="Polygon2D" parent="PlayerToken"]
+polygon = PackedVector2Array(-6, -6, 6, -6, 6, 6, -6, 6)
+color = Color(0.2, 0.6, 1.0, 1.0)
+
 [node name="Camera2D" type="Camera2D" parent="PlayerToken"]
+zoom = Vector2(1, 1)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
 [node name="Ray" type="RayCast2D" parent="PlayerToken"]
 enabled = true
-target_position = Vector2(32, 0)
+target_position = Vector2(16, 0)
 
 [node name="RoomIconLayer" type="Node2D" parent="."]
 
