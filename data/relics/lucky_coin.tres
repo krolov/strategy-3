@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://relic04luckycoin"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "lucky_coin"
+relic_name = "Lucky Coin"
+description = "Gain 5 cr whenever you enter any room."
+trigger_signal = "room_entered"
+effect_type = "add_credits"
+effect_value = 5
+placeholder_color = Color(1.0, 0.843, 0.0, 1)

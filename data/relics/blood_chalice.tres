@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://relic04bloodchalice"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "blood_chalice"
+relic_name = "Blood Chalice"
+description = "Restore 3 HP at the start of each combat."
+trigger_signal = "combat_started"
+effect_type = "heal_hp"
+effect_value = 3
+placeholder_color = Color(0.7, 0.1, 0.1, 1)

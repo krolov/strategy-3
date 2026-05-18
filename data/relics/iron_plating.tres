@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://relic04ironplating"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "iron_plating"
+relic_name = "Iron Plating"
+description = "Start each combat with 4 Block."
+trigger_signal = "combat_started"
+effect_type = "add_block"
+effect_value = 4
+placeholder_color = Color(0.576, 0.647, 0.675, 1)
