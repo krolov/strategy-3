@@ -297,10 +297,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _can_move:
 		return
 	var dir := Vector2i.ZERO
-	if event.is_action_pressed("ui_right"): dir = Vector2i.RIGHT
-	elif event.is_action_pressed("ui_left"):  dir = Vector2i.LEFT
-	elif event.is_action_pressed("ui_up"):    dir = Vector2i.UP
-	elif event.is_action_pressed("ui_down"):  dir = Vector2i.DOWN
+	if event.is_action_pressed("move_right"): dir = Vector2i.RIGHT
+	elif event.is_action_pressed("move_left"):  dir = Vector2i.LEFT
+	elif event.is_action_pressed("move_up"):    dir = Vector2i.UP
+	elif event.is_action_pressed("move_down"):  dir = Vector2i.DOWN
 	if dir != Vector2i.ZERO:
 		_try_move(dir)
 
