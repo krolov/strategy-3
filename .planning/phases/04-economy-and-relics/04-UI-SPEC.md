@@ -1,7 +1,8 @@
 ---
 phase: 4
 slug: economy-and-relics
-status: draft
+status: approved
+reviewed_at: 2026-05-18
 design_system: Godot Theme resource / StyleBoxFlat
 component_library: Godot built-in Control nodes
 shadcn_initialized: false
