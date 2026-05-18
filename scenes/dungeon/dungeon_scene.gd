@@ -99,6 +99,7 @@ func _exit_tree() -> void:
 		Events.combat_ended.disconnect(_on_combat_ended)
 
 func _load_floor(floor_num: int) -> void:
+	_can_move = true   ## WR-02: reset movement lock so staircase traversal never strands the player
 	## Clear existing state.
 	_rooms.clear()
 	_room_cell_map.clear()
