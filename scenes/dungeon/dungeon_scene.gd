@@ -1,0 +1,412 @@
+class_name DungeonScene
+extends Node2D
+
+## DungeonScene — exploration controller.
+## Consumes BSPGenerator output; renders via TileMapLayer; manages fog, player movement,
+## room entry detection, and DungeonScene ↔ CombatScene transitions.
+## Per D-01..D-07, DUNG-01..DUNG-06, UI-03.
+
+# ---------------------------------------------------------------------------
+# Constants (D-04, D-07, UI-SPEC)
+# ---------------------------------------------------------------------------
+
+const TILE_SIZE: int = 32
+const REVEAL_RADIUS: int = 5           ## D-04: Manhattan distance for room icon reveal
+const ROOM_COUNT_RANGE := Vector2i(15, 20)   ## D-07 (informational — BSPGenerator owns this)
+const MAP_SIZE := Vector2i(60, 60)
+
+const TILE_SOURCE := 0
+const WALL_ATLAS  := Vector2i(0, 0)   ## source 0, atlas (0,0) = wall (has collision)
+const FLOOR_ATLAS := Vector2i(1, 0)   ## source 0, atlas (1,0) = floor (no collision)
+const FOG_ATLAS   := Vector2i(2, 0)   ## source 0, atlas (2,0) = fog overlay (no collision)
+
+# ---------------------------------------------------------------------------
+# Room icon visual constants (UI-SPEC §Room Type Icons)
+# ---------------------------------------------------------------------------
+
+const ROOM_ICON_COLORS: Dictionary = {
+	"combat": Color(0.898, 0.224, 0.208, 1),       ## #E53935
+	"combat_cleared": Color(0.298, 0.686, 0.314, 1), ## #4CAF50
+	"shop": Color(1.0, 0.843, 0.0, 1),              ## #FFD700
+	"rest": Color(0.298, 0.686, 0.314, 1),          ## #4CAF50
+	"boss": Color(1.0, 0.702, 0.0, 1),              ## #FFB300
+	"staircase": Color(0.918, 0.918, 0.918, 1),     ## #EAEAEA
+	"unknown": Color(0.533, 0.533, 0.533, 1)        ## #888888
+}
+const ROOM_ICON_LABELS: Dictionary = {
+	"combat": "!", "shop": "$", "rest": "+", "boss": "B", "staircase": ">", "unknown": "?"
+}
+
+## Enemy IDs assigned to combat rooms by seeded RNG.
+const ENEMY_IDS: Array = ["goblin", "orc_warrior", "witch", "shield_guard", "cursed_archer"]
+
+# ---------------------------------------------------------------------------
+# @onready node references (wired in dungeon_scene.tscn)
+# ---------------------------------------------------------------------------
+
+@onready var floor_layer: TileMapLayer = $FloorLayer
+@onready var fog_layer: TileMapLayer = $FogLayer
+@onready var player_token: Node2D = $PlayerToken
+@onready var camera: Camera2D = $PlayerToken/Camera2D
+@onready var ray: RayCast2D = $PlayerToken/Ray
+@onready var room_icon_layer: Node2D = $RoomIconLayer
+@onready var floor_label: Label = $HUD/FloorIndicatorPanel/FloorLabel
+@onready var player_hp_bar: ProgressBar = $HUD/PlayerHPBar
+@onready var player_hp_label: Label = $HUD/PlayerHPBar/HPLabel
+
+# ---------------------------------------------------------------------------
+# Runtime state
+# ---------------------------------------------------------------------------
+
+## All rooms from current floor — Array of Dictionaries (BSPGenerator output format).
+var _rooms: Array = []
+
+## Map from Vector2i tile coords → room id (built during _render_dungeon).
+## Covers every tile inside each room rect.
+var _room_cell_map: Dictionary = {}
+
+## Map from room_id → room Dictionary (for fast lookup).
+var _rooms_by_id: Dictionary = {}
+
+## Rooms whose silhouette is already shown (to avoid repeated redraw).
+var _silhouette_shown: Dictionary = {}   ## room_id → bool
+
+## Rooms that have been fully revealed.
+var _revealed_rooms: Dictionary = {}    ## room_id → bool
+
+## Deduplication: last room id the player entered (Pitfall 3 mitigation).
+var _last_entered_room_id: int = -1
+
+## Track visited corridor/floor tiles (D-02: corridors stay visible).
+var _visited_tiles: Dictionary = {}     ## Vector2i → bool
+
+## Controls whether player input is accepted.
+var _can_move: bool = true
+
+# ---------------------------------------------------------------------------
+# Lifecycle
+# ---------------------------------------------------------------------------
+
+func _ready() -> void:
+	## Connect combat_ended signal to resume dungeon after combat.
+	Events.combat_ended.connect(_on_combat_ended)
+	_load_floor(RunData.floor)
+
+func _load_floor(floor_num: int) -> void:
+	## Clear existing state.
+	_rooms.clear()
+	_room_cell_map.clear()
+	_rooms_by_id.clear()
+	_silhouette_shown.clear()
+	_revealed_rooms.clear()
+	_last_entered_room_id = -1
+	_visited_tiles.clear()
+
+	## Clear TileMapLayers.
+	floor_layer.clear()
+	fog_layer.clear()
+
+	## Clear room icon layer.
+	for child in room_icon_layer.get_children():
+		child.queue_free()
+
+	## Generate dungeon. Seed = dungeon_seed + floor for floor-unique layouts (D-02, Pitfall 5).
+	var generator := BSPGenerator.new()
+	var seed_value: int = RunData.dungeon_seed + floor_num
+	var result: Dictionary = generator.generate(seed_value, MAP_SIZE)
+
+	_rooms = result.get("rooms", [])
+
+	## On floor 3, replace staircase room with boss room (D-13).
+	if floor_num == 3:
+		for i in range(_rooms.size()):
+			if _rooms[i]["type"] == "staircase":
+				_rooms[i]["type"] = "boss"
+				break
+
+	## Assign enemy IDs to combat rooms.
+	_assign_enemy_ids()
+
+	## Build lookup dictionaries.
+	for room in _rooms:
+		_rooms_by_id[room["id"]] = room
+		for rx in range(room["rect"].position.x, room["rect"].end.x):
+			for ry in range(room["rect"].position.y, room["rect"].end.y):
+				_room_cell_map[Vector2i(rx, ry)] = room["id"]
+
+	## Render tiles.
+	_render_dungeon(result)
+
+	## Spawn room icons.
+	_spawn_room_icons()
+
+	## Place player at start position (first room center).
+	if not _rooms.is_empty():
+		var start_room: Dictionary = _rooms[0]
+		var start_center: Vector2i = start_room["rect"].get_center() as Vector2i
+		player_token.position = Vector2(start_center) * TILE_SIZE
+
+	## Update camera limits.
+	var map_px := MAP_SIZE * TILE_SIZE
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = map_px.x
+	camera.limit_bottom = map_px.y
+
+	## Update HUD.
+	_update_hud()
+
+# ---------------------------------------------------------------------------
+# Tile rendering (RESEARCH.md Pattern 2)
+# ---------------------------------------------------------------------------
+
+func _render_dungeon(result: Dictionary) -> void:
+	## Fill entire map with wall tiles first.
+	for x in range(MAP_SIZE.x):
+		for y in range(MAP_SIZE.y):
+			floor_layer.set_cell(Vector2i(x, y), TILE_SOURCE, WALL_ATLAS)
+
+	## Carve floor tiles.
+	for cell in result.get("floor_tiles", []):
+		floor_layer.set_cell(cell, TILE_SOURCE, FLOOR_ATLAS)
+	for cell in result.get("corridor_tiles", []):
+		floor_layer.set_cell(cell, TILE_SOURCE, FLOOR_ATLAS)
+
+	## Fill fog layer completely.
+	for x in range(MAP_SIZE.x):
+		for y in range(MAP_SIZE.y):
+			fog_layer.set_cell(Vector2i(x, y), TILE_SOURCE, FOG_ATLAS)
+
+# ---------------------------------------------------------------------------
+# Fog of war (RESEARCH.md Pattern 3, D-03)
+# ---------------------------------------------------------------------------
+
+func _update_fog(player_cell: Vector2i) -> void:
+	## Always mark player's current tile as visited.
+	_visited_tiles[player_cell] = true
+	fog_layer.erase_cell(player_cell)
+
+	for room in _rooms:
+		var room_center: Vector2i = room["rect"].get_center() as Vector2i
+		var dist: int = absi(player_cell.x - room_center.x) + absi(player_cell.y - room_center.y)
+
+		if dist <= REVEAL_RADIUS:
+			_reveal_room(room)
+		elif not _silhouette_shown.get(room["id"], false):
+			_show_silhouette(room)
+
+func _reveal_room(room: Dictionary) -> void:
+	if _revealed_rooms.get(room["id"], false):
+		return
+	_revealed_rooms[room["id"]] = true
+	for x in range(room["rect"].position.x, room["rect"].end.x):
+		for y in range(room["rect"].position.y, room["rect"].end.y):
+			fog_layer.erase_cell(Vector2i(x, y))
+	_show_room_icon(room, true)   ## show type icon
+
+func _show_silhouette(room: Dictionary) -> void:
+	_silhouette_shown[room["id"]] = true
+	## Silhouette: erase only border cells of the room (outline visible, interior fog stays)
+	for x in range(room["rect"].position.x, room["rect"].end.x):
+		fog_layer.erase_cell(Vector2i(x, room["rect"].position.y))          ## top row
+		fog_layer.erase_cell(Vector2i(x, room["rect"].end.y - 1))            ## bottom row
+	for y in range(room["rect"].position.y, room["rect"].end.y):
+		fog_layer.erase_cell(Vector2i(room["rect"].position.x, y))           ## left col
+		fog_layer.erase_cell(Vector2i(room["rect"].end.x - 1, y))            ## right col
+	_show_room_icon(room, false)  ## show "?" icon
+
+# ---------------------------------------------------------------------------
+# Room icons (UI-SPEC §Room Type Icons)
+# ---------------------------------------------------------------------------
+
+func _spawn_room_icons() -> void:
+	for room in _rooms:
+		var icon_container := Control.new()
+		icon_container.name = "RoomIcon_%d" % room["id"]
+		var room_center_world: Vector2 = (Vector2(room["rect"].get_center()) * TILE_SIZE)
+		icon_container.position = room_center_world - Vector2(8, 24)  ## centered above room center
+		icon_container.custom_minimum_size = Vector2(48, 48)  ## 2xl minimum touch target per UI-SPEC
+		icon_container.visible = false  ## hidden until fog reveals
+
+		var icon_rect := ColorRect.new()
+		icon_rect.name = "IconRect"
+		icon_rect.size = Vector2(16, 16)
+		icon_rect.color = ROOM_ICON_COLORS.get("unknown", Color.WHITE)
+
+		var icon_label := Label.new()
+		icon_label.name = "IconLabel"
+		icon_label.text = "?"
+		icon_label.add_theme_font_size_override("font_size", 12)
+		icon_label.add_theme_color_override("font_color", Color(0.918, 0.918, 0.918, 1))
+		icon_label.position = Vector2(0, 18)
+
+		icon_container.add_child(icon_rect)
+		icon_container.add_child(icon_label)
+		room_icon_layer.add_child(icon_container)
+
+		## Boss room on floor 3 is always revealed (UI-SPEC exception).
+		if room["type"] == "boss":
+			_show_room_icon(room, true)
+
+func _show_room_icon(room: Dictionary, revealed: bool) -> void:
+	var icon_container := room_icon_layer.get_node_or_null("RoomIcon_%d" % room["id"])
+	if icon_container == null:
+		return
+	icon_container.visible = true
+	var icon_rect: ColorRect = icon_container.get_node_or_null("IconRect")
+	var icon_label: Label = icon_container.get_node_or_null("IconLabel")
+	if icon_rect == null or icon_label == null:
+		return
+	if revealed:
+		var type_key: String = room["type"]
+		if type_key == "combat" and room.get("cleared", false):
+			type_key = "combat_cleared"
+		icon_rect.color = ROOM_ICON_COLORS.get(type_key, Color.WHITE)
+		icon_label.text = ROOM_ICON_LABELS.get(room["type"], "?")
+	else:
+		icon_rect.color = ROOM_ICON_COLORS["unknown"]
+		icon_label.text = "?"
+
+# ---------------------------------------------------------------------------
+# Player movement (RESEARCH.md Pattern 4)
+# ---------------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _can_move:
+		return
+	var dir := Vector2i.ZERO
+	if event.is_action_pressed("ui_right"): dir = Vector2i.RIGHT
+	elif event.is_action_pressed("ui_left"):  dir = Vector2i.LEFT
+	elif event.is_action_pressed("ui_up"):    dir = Vector2i.UP
+	elif event.is_action_pressed("ui_down"):  dir = Vector2i.DOWN
+	if dir != Vector2i.ZERO:
+		_try_move(dir)
+
+func _try_move(dir: Vector2i) -> void:
+	ray.target_position = Vector2(dir) * TILE_SIZE
+	ray.force_raycast_update()
+	if not ray.is_colliding():
+		player_token.position += Vector2(dir) * TILE_SIZE
+		var cell: Vector2i = floor_layer.local_to_map(player_token.global_position)
+		_on_player_moved(cell)
+
+# ---------------------------------------------------------------------------
+# Room entry detection (RESEARCH.md Pattern 5, Pitfall 3)
+# ---------------------------------------------------------------------------
+
+func _on_player_moved(cell: Vector2i) -> void:
+	_update_fog(cell)
+	_update_hud()
+
+	var room_id: int = _room_cell_map.get(cell, -1)
+	if room_id == -1:
+		## Corridor or wall — reset last entered room so re-entering same room is allowed.
+		_last_entered_room_id = -1
+		return
+	if room_id == _last_entered_room_id:
+		return   ## Pitfall 3: same room — no re-trigger
+	_last_entered_room_id = room_id
+	var room: Dictionary = _rooms_by_id.get(room_id, {})
+	if room.is_empty():
+		return
+	Events.room_entered.emit(room_id, room.get("type", ""))
+	_handle_room_entry(room)
+
+func _handle_room_entry(room: Dictionary) -> void:
+	match room.get("type", ""):
+		"combat":
+			if not room.get("cleared", false):
+				var enemy_id: String = room.get("enemy_id", "goblin")
+				var enemy_res: EnemyData = load("res://data/enemies/" + enemy_id + ".tres")
+				if enemy_res != null:
+					GameState.pending_enemy = enemy_res
+				_can_move = false
+				GameState.transition_to(GameState.Phase.COMBAT,
+					"res://scenes/combat/combat_scene.tscn")
+		"boss":
+			var enemy_res: EnemyData = load("res://data/enemies/dungeon_boss.tres")
+			if enemy_res != null:
+				GameState.pending_enemy = enemy_res
+			_can_move = false
+			GameState.transition_to(GameState.Phase.COMBAT,
+				"res://scenes/combat/combat_scene.tscn")
+		"staircase":
+			RunData.floor += 1
+			_load_floor(RunData.floor)
+		"shop", "rest":
+			pass   ## Phase 4 stub — no action in Phase 3
+
+# ---------------------------------------------------------------------------
+# Combat return (resume after combat ends)
+# ---------------------------------------------------------------------------
+
+## Called when CombatScene emits Events.combat_ended(victory).
+## DungeonScene was NOT freed — it is still in tree; GameState.transition_to returned to it.
+func _on_combat_ended(victory: bool) -> void:
+	if not is_instance_valid(self):
+		return
+	_can_move = true
+	if not victory:
+		## Player died — run ends. Phase 6 will handle proper death screen.
+		## For Phase 3: transition to DEATH phase (no scene yet — stays in dungeon).
+		GameState.current_phase = GameState.Phase.DEATH
+		return
+	## Mark the last-entered room as cleared.
+	if _last_entered_room_id != -1 and _rooms_by_id.has(_last_entered_room_id):
+		_rooms_by_id[_last_entered_room_id]["cleared"] = true
+		## Also update the rooms array entry.
+		for i in range(_rooms.size()):
+			if _rooms[i]["id"] == _last_entered_room_id:
+				_rooms[i]["cleared"] = true
+				break
+		## Update room icon to cleared state.
+		_show_room_icon(_rooms_by_id[_last_entered_room_id], true)
+	## Check for run victory (boss defeated on floor 3).
+	if RunData.floor == 3 and _rooms_by_id.get(_last_entered_room_id, {}).get("type", "") == "boss":
+		_show_victory_overlay()
+
+# ---------------------------------------------------------------------------
+# Victory overlay (UI-SPEC §Copywriting)
+# ---------------------------------------------------------------------------
+
+func _show_victory_overlay() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.7)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var label := Label.new()
+	label.text = "Victory! Run Complete."
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", Color(0.298, 0.686, 0.314, 1))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(label)
+	$HUD.add_child(overlay)
+	_can_move = false
+	## Phase 7 will replace this with a proper victory screen.
+
+# ---------------------------------------------------------------------------
+# HUD update
+# ---------------------------------------------------------------------------
+
+func _update_hud() -> void:
+	if floor_label != null:
+		floor_label.text = "Floor %d / 3" % RunData.floor
+	if player_hp_bar != null:
+		player_hp_bar.max_value = RunData.max_hp
+		player_hp_bar.value = RunData.hp
+	if player_hp_label != null:
+		player_hp_label.text = "%d / %d HP" % [RunData.hp, RunData.max_hp]
+
+# ---------------------------------------------------------------------------
+# Enemy ID assignment for combat rooms
+# ---------------------------------------------------------------------------
+
+## Assigns enemy IDs to combat rooms using seeded RNG for reproducibility.
+func _assign_enemy_ids() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = max(1, RunData.dungeon_seed + RunData.floor + 999)   ## different offset from BSP seed
+	for room in _rooms:
+		if room.get("type", "") == "combat":
+			var idx: int = rng.randi_range(0, ENEMY_IDS.size() - 1)
+			room["enemy_id"] = ENEMY_IDS[idx]
