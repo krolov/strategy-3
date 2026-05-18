@@ -274,6 +274,8 @@ func _handle_card_click(card_data: CardData) -> void:
 
 	## Check if combat ended due to a damage effect.
 	_check_combat_end()
+	## Check if enemy HP crossed a phase threshold (multi-phase boss).
+	_check_phase_transition()
 
 	## Return to PLAYER_TURN without redrawing cards (draw only happens at turn start).
 	## skip_draw=true skips block/energy reset and card draw — mid-turn resume only.
@@ -344,12 +346,61 @@ func _show_enemy_intent() -> void:
 	## Show intent UI.
 	if enemy_intent_display:
 		enemy_intent_display.visible = true
-	if intent_label:
-		var type: String = current_intent.get("type", "")
-		var value: int = current_intent.get("value", 0)
-		intent_label.text = "%s %d" % [type.capitalize(), value]
-	if intent_icon:
-		intent_icon.color = Color("#E53935") if current_intent.get("type") == "attack" else Color("#1E88E5")
+	## Update intent icon and label for all 7 intent types (UI-SPEC.md §Intent Display Contract).
+	if intent_icon and intent_label:
+		match current_intent.get("type", ""):
+			"attack":
+				intent_icon.color = Color(0.898, 0.224, 0.208, 1)   # #E53935
+				intent_label.text = "Attack %d" % current_intent.get("value", 0)
+			"block":
+				intent_icon.color = Color(0.118, 0.533, 0.898, 1)   # #1E88E5
+				intent_label.text = "Block %d" % current_intent.get("value", 0)
+			"weakness":
+				intent_icon.color = Color(0.612, 0.153, 0.690, 1)   # #9C27B0
+				intent_label.text = "Weakness %d" % current_intent.get("value", 0)
+			"vulnerability":
+				intent_icon.color = Color(1.0, 0.439, 0.263, 1)     # #FF7043
+				intent_label.text = "Vulnerability %d" % current_intent.get("value", 0)
+			"strength_buff":
+				intent_icon.color = Color(0.957, 0.263, 0.212, 1)   # #F44336
+				intent_label.text = "Strength +%d" % current_intent.get("value", 0)
+			"multi_attack":
+				intent_icon.color = Color(0.898, 0.224, 0.208, 1)   # #E53935
+				intent_label.text = "x%d Attack %d" % [
+					current_intent.get("hits", 1), current_intent.get("value", 0)]
+			"attack_and_block":
+				intent_icon.color = Color(0.898, 0.224, 0.208, 1)   # #E53935 (primary)
+				intent_label.text = "Attack %d+Block %d" % [
+					current_intent.get("value", 0), current_intent.get("block_value", 0)]
+			"telegraph":
+				intent_icon.color = Color(1.0, 0.702, 0.0, 1)       # #FFB300 Warning amber
+				intent_label.text = "Rage!"
+				## Boss phase telegraph banner — full-width panel over enemy area (UI-SPEC.md §Boss Phase Telegraph Contract).
+				var banner := Panel.new()
+				banner.name = "TelegraphBanner"
+				banner.custom_minimum_size = Vector2(0, 48)   # 2xl height per UI-SPEC
+				var panel_style := StyleBoxFlat.new()
+				panel_style.bg_color = Color(0.1, 0.08, 0.0, 0.9)
+				banner.add_theme_stylebox_override("panel", panel_style)
+				banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+				var banner_label := Label.new()
+				banner_label.text = "Rage!"
+				banner_label.add_theme_font_size_override("font_size", 24)   # Display size per UI-SPEC
+				banner_label.add_theme_color_override("font_color", Color(1.0, 0.702, 0.0, 1))
+				banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				banner_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				banner.add_child(banner_label)
+				$EnemyArea.add_child(banner)
+				## Tween pulse on intent icon (UI-SPEC.md §Boss Phase Telegraph Contract).
+				## bind_node() ensures tween is cleaned up if node is freed (T-03-03-04).
+				var tween := create_tween().bind_node(self)
+				tween.tween_property(intent_icon, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+				tween.tween_property(intent_icon, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
+				tween.set_loops(999)
+			_:
+				intent_icon.color = Color(0.533, 0.533, 0.533, 1)
+				intent_label.text = "???"
 	## Disable end turn button during intent display.
 	if end_turn_button:
 		end_turn_button.disabled = true
@@ -373,6 +424,11 @@ func _execute_enemy_turn() -> void:
 	## D-11: Block resets at the START of the enemy's own turn.
 	enemy_entity.status_effects["block"] = 0
 
+	## Free the telegraph banner from the previous turn if present.
+	var existing_banner := $EnemyArea.get_node_or_null("TelegraphBanner")
+	if existing_banner != null:
+		existing_banner.queue_free()
+
 	var intent: Dictionary = _get_current_intent()
 
 	match intent.get("type", ""):
@@ -395,6 +451,38 @@ func _execute_enemy_turn() -> void:
 			player_entity.status_effects["weakness"] = (
 				player_entity.status_effects.get("weakness", 0) + intent.get("value", 0)
 			)
+		"vulnerability":
+			## Apply vulnerability stacks to player entity (COMB-08).
+			player_entity.status_effects["vulnerability"] = (
+				player_entity.status_effects.get("vulnerability", 0) + intent.get("value", 0)
+			)
+		"strength_buff":
+			## Increase enemy strength permanently (COMB-08).
+			enemy_entity.status_effects["strength"] = (
+				enemy_entity.status_effects.get("strength", 0) + intent.get("value", 0)
+			)
+		"multi_attack":
+			## Deal damage N times, each hit processed through block separately (COMB-08).
+			var hits: int = intent.get("hits", 1)
+			var hit_dmg: int = intent.get("value", 0)
+			for _h in range(hits):
+				var dmg: int = CombatLogic.calculate_damage(
+					hit_dmg, enemy_entity.as_dict(), player_entity.as_dict())
+				player_entity.take_damage(dmg)
+				_flash_damage_on_hp_bar(player_hp_bar)
+		"attack_and_block":
+			## Deal damage AND add block to self in one action (COMB-08).
+			var base_dmg: int = intent.get("value", 0)
+			var shield: int = intent.get("block_value", 0)
+			var final_dmg: int = CombatLogic.calculate_damage(
+				base_dmg, enemy_entity.as_dict(), player_entity.as_dict())
+			player_entity.take_damage(final_dmg)
+			_flash_damage_on_hp_bar(player_hp_bar)
+			enemy_entity.status_effects["block"] = (
+				enemy_entity.status_effects.get("block", 0) + shield
+			)
+		"telegraph":
+			pass  # Zero damage — visual only. Banner shown in _show_enemy_intent(). (D-11, COMB-09)
 
 	_clear_intent_display()
 
@@ -474,13 +562,48 @@ func _on_restart_timer_timeout() -> void:
 ## intent_index is stored in a companion var since CombatEntity uses status_effects dict.
 var _enemy_intent_index: int = 0
 
+## Phase index tracking for multi-phase bosses (D-11). Starts at 0 (first phase).
+var _current_phase_index: int = 0
+## True when a phase transition just fired and the next _get_current_intent() call
+## must return the telegraph intent. Guards against double-fire (Pitfall 4).
+var _phase_transitioning: bool = false
+
 func _get_current_intent() -> Dictionary:
-	if enemy_data == null or enemy_data.intent_cycle.is_empty():
+	if _phase_transitioning:
+		_phase_transitioning = false
+		return {"type": "telegraph", "value": 0, "message": "Rage!"}
+	if enemy_data == null:
+		return {"type": "attack", "value": 6}
+	# Multi-phase boss: use current phase cycle
+	if not enemy_data.phases.is_empty() and _current_phase_index < enemy_data.phases.size():
+		var phase_cycle: Array = enemy_data.phases[_current_phase_index].get("cycle", [])
+		if not phase_cycle.is_empty():
+			return phase_cycle[_enemy_intent_index % phase_cycle.size()]
+	# Regular enemy: use intent_cycle
+	if enemy_data.intent_cycle.is_empty():
 		return {"type": "attack", "value": 6}
 	return enemy_data.intent_cycle[_enemy_intent_index % enemy_data.intent_cycle.size()]
 
 func _advance_enemy_intent() -> void:
 	_enemy_intent_index += 1
+
+## Checks if enemy HP has crossed a phase threshold. Guards against double-fire (Pitfall 4).
+## Called from _handle_card_click() after _check_combat_end().
+## Reads phases[_current_phase_index].hp_threshold — "transition when HP drops to this fraction".
+func _check_phase_transition() -> void:
+	if enemy_data == null or enemy_data.phases.is_empty():
+		return
+	if _phase_transitioning:
+		return   # Already transitioning — prevent double-fire (Pitfall 4)
+	if _current_phase_index >= enemy_data.phases.size() - 1:
+		return   # Already on final phase
+	var current_phase: Dictionary = enemy_data.phases[_current_phase_index]
+	var threshold: float = current_phase.get("hp_threshold", 0.0)
+	var next_index: int = _current_phase_index + 1
+	if float(enemy_entity.hp) / float(enemy_entity.max_hp) <= threshold:
+		_current_phase_index = next_index
+		_enemy_intent_index = 0   # Reset cycle index for new phase
+		_phase_transitioning = true
 
 # ---------------------------------------------------------------------------
 # CardUI lifecycle
