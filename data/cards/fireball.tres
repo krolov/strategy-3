@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=4 format=3 uid="uid://card04fireball"]
+
+[ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
+
+[ext_resource type="Script" path="res://scripts/resources/effects/damage_effect.gd" id="2_damage"]
+
+[sub_resource type="Resource" id="DamageEffect_1"]
+script = ExtResource("2_damage")
+amount = 8
+
+[resource]
+script = ExtResource("1_carddata")
+id = "fireball"
+card_name = "Fireball"
+cost = 2
+description = "Deal 8 damage."
+effects = Array[Resource]([SubResource("DamageEffect_1")])
