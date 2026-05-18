@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4 UI-SPEC approved
-last_updated: "2026-05-18T21:45:37.473Z"
-last_activity: 2026-05-18 -- Phase 4 planning complete
+last_updated: "2026-05-18T21:51:47.451Z"
+last_activity: 2026-05-18 -- Phase 04 execution started
 progress:
   total_phases: 9
   completed_phases: 4
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-17)
 
 **Core value:** Затягивающий цикл «исследование лабиринта → сбор карт → победа боссов» с permadeath и meta-progression, который мотивирует начать новый забег сразу после смерти.
-**Current focus:** Phase 03.1 — fix-dungeon-grid-layout-enemy-intent-visibility-during-playe
+**Current focus:** Phase 04 — economy-and-relics
 
 ## Current Position
 
-Phase: 03.1 (fix-dungeon-grid-layout-enemy-intent-visibility-during-playe) — COMPLETE
-Plan: 3 of 3
-Status: Ready to execute
-Last activity: 2026-05-18 -- Phase 4 planning complete
+Phase: 04 (economy-and-relics) — EXECUTING
+Plan: 1 of 9
+Status: Executing Phase 04
+Last activity: 2026-05-18 -- Phase 04 execution started
 
 Progress: [██████████] 100%
 
