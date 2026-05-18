@@ -124,15 +124,20 @@ var rng := RandomNumberGenerator.new()
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
-	# Create stub enemy data for Phase 2 (Phase 3 will load from file).
+	# Phase 3: consume pending_enemy set by DungeonScene before transition.
+	# Cleared immediately (consume-once) to avoid Pitfall 7 (persistent pending_enemy).
+	if enemy_data == null and GameState.pending_enemy != null:
+		enemy_data = GameState.pending_enemy
+		GameState.pending_enemy = null
+	# Fallback: create stub enemy if still null (standalone combat scene launch in tests).
 	if enemy_data == null:
 		enemy_data = EnemyData.new()
 		enemy_data.enemy_name = "Stub Enemy"
-		enemy_data.max_hp = 40  # D-09
+		enemy_data.max_hp = 40
 		enemy_data.intent_cycle = [
-			{"type": "attack",   "value": 6},   # D-07
-			{"type": "block",    "value": 5},    # D-07
-			{"type": "weakness", "value": 1}     # D-04: Weakness for status testability
+			{"type": "attack",   "value": 6},
+			{"type": "block",    "value": 5},
+			{"type": "weakness", "value": 1}
 		]
 	_start_combat()
 
@@ -457,7 +462,9 @@ func _on_restart_timer_timeout() -> void:
 	## Guard: node may have been freed if the scene exited while the timer was pending.
 	if not is_instance_valid(self):
 		return
-	get_tree().reload_current_scene()
+	# Phase 3: return to dungeon after combat instead of reloading combat scene.
+	# Per RESEARCH.md Open Question 1 resolution.
+	GameState.transition_to(GameState.Phase.DUNGEON, "res://scenes/dungeon/dungeon_scene.tscn")
 
 # ---------------------------------------------------------------------------
 # Enemy intent helpers
