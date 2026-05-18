@@ -20,3 +20,8 @@ func register_card(card: CardData) -> void:
 ## ALWAYS call .deep_duplicate() on the result before adding to a deck (D-12).
 func get_card(id: String) -> CardData:
 	return _cards.get(id, null)
+
+## Returns all registered card IDs. Used by RewardScene and ShopScene for pool selection.
+## Phase 4 addition: CARD-03, CARD-04.
+func get_all_ids() -> Array:
+	return _cards.keys()

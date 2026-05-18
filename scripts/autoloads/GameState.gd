@@ -23,6 +23,11 @@ var pending_room_id: int = -1
 ## Reset to "" after consumption.
 var pending_room_type: String = ""
 
+## Pending floor loot card ID for DungeonScene → RewardScene handoff (D-CR-03, Phase 4).
+## Set by CombatScene._on_restart_timer_timeout() when the cleared room had floor_loot=true.
+## Cleared by RewardScene._ready() immediately after reading (consume-once pattern).
+var pending_loot_card_id: String = ""
+
 ## Transition to a new game phase and optionally swap the scene.
 ## All scene transitions in the game MUST go through this method.
 func transition_to(phase: Phase, scene_path: String = "") -> void:

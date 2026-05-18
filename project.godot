@@ -24,6 +24,7 @@ RunData="*res://scripts/autoloads/RunData.gd"
 MetaData="*res://scripts/autoloads/MetaData.gd"
 SaveManager="*res://scripts/autoloads/SaveManager.gd"
 CardRegistry="*res://scripts/autoloads/CardRegistry.gd"
+RelicRegistry="*res://scripts/autoloads/RelicRegistry.gd"
 
 [editor_plugins]
 
