@@ -68,8 +68,9 @@ func test_room_cell_map_covers_room_centers() -> void:
 func test_combat_room_entry_sets_pending_enemy() -> void:
 	var room: Dictionary = _first_room_of_type("combat")
 	if room.is_empty(): pending("no combat room in seed-42 layout"); return
-	## D-G-04: _load_floor() calls _on_player_moved(start_center) at setup, which sets
-	## _last_entered_room_id on rooms[0] (always "combat"). Reset so the test can enter it.
+	## _last_entered_room_id is set in _load_floor() via _update_fog() (not _on_player_moved).
+	## rooms[0] is always "rest" (BSPGenerator._assign_room_types sets this).
+	## Reset _last_entered_room_id so the combat room can be re-entered in this test.
 	_scene._last_entered_room_id = -1
 	GameState.pending_enemy = null
 	_scene._on_player_moved(room["rect"].get_center() as Vector2i)
@@ -314,6 +315,10 @@ func test_all_rooms_have_silhouette_shown_at_floor_load() -> void:
 
 func test_starting_room_revealed_on_floor_load() -> void:
 	if _scene._rooms.is_empty(): pending("no rooms generated"); return
+	assert_eq(_scene._rooms[0].get("type", ""), "rest",
+		"spawn room (rooms[0]) must be type 'rest' per BSPGenerator contract")
 	var start_id: int = _scene._rooms[0]["id"]
 	assert_true(_scene._revealed_rooms.get(start_id, false),
-		"starting room must be revealed immediately on floor load via _on_player_moved (D-G-04)")
+		"starting room must be revealed by _update_fog() on floor load (D-G-04)")
+	assert_true(_scene._can_move,
+		"_can_move must remain true after _load_floor() — spawn room must not trigger combat")
