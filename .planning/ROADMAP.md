@@ -132,7 +132,7 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Wave 0: Scaffold 3 GUT test files (overlay merge, RunStats, RestScene deck mutation) — 22 RED tests total
+- [x] 05-01-PLAN.md — Wave 0: Scaffold 3 GUT test files (overlay merge, RunStats, RestScene deck mutation) — 22 RED tests total
 - [ ] 05-02-PLAN.md — CardRegistry overlay merge + GameState.Phase.REST + 8 .upgrade.tres files (CARD-05)
 - [ ] 05-03-PLAN.md — RunStats autoload (8th) + Events.run_ended emit + RunData.reset_for_new_run hook + project.godot registration (CARD-05)
 - [ ] 05-04-PLAN.md — RestScene (.tscn + .gd) + DungeonScene rest routing + human-verified end-to-end loop (CARD-05)
