@@ -14,8 +14,14 @@ const SCHEMA_VERSION = 1
 ## Test access: tests read this directly via RunStats._per_run.
 var _per_run: Dictionary = {}
 
+## Phase 6 D-S-05: kills_this_run is the per-run enemy-kill counter consumed
+## by RunSummaryScene. Increments on Events.combat_ended(true); reset to 0
+## inside reset_run_counters() (which is dragged in by RunData.reset_for_new_run()).
+var kills_this_run: int = 0
+
 func _ready() -> void:
 	Events.card_played.connect(_on_card_played)
+	Events.combat_ended.connect(_on_combat_ended)    ## Phase 6 D-S-05
 	Events.player_died.connect(_on_run_ended)
 	## Events.run_ended is declared in Events.gd but currently only emitted from
 	## DungeonScene._show_victory_overlay() (added in this plan's Task 3).
@@ -27,6 +33,11 @@ func _on_card_played(card_data: CardData) -> void:
 	var id: String = card_data.id
 	_per_run[id] = _per_run.get(id, 0) + 1
 
+## Phase 6 D-S-05: count successful combats. Defeats do not increment.
+func _on_combat_ended(victory: bool) -> void:
+	if victory:
+		kills_this_run += 1
+
 func _on_run_ended() -> void:
 	flush_to_disk()
 
@@ -36,6 +47,7 @@ func _on_run_ended_with_result(_result: Dictionary) -> void:
 func reset_run_counters() -> void:
 	## Called by RunData.reset_for_new_run().
 	_per_run.clear()
+	kills_this_run = 0    ## Phase 6 D-S-05
 
 func flush_to_disk() -> void:
 	if _per_run.is_empty():

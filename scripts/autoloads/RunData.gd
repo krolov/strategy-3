@@ -22,9 +22,17 @@ var return_room_id: int = -1
 
 ## Resets all fields for a fresh run. Call when starting a new game.
 func reset_for_new_run(starting_hp: int = 80) -> void:
-	hp = starting_hp
-	max_hp = starting_hp
-	credits = 0
+	## Phase 6 D-B-03: derive max_hp and credits from MetaData.permanent_buffs.
+	## buff_starting_card_draw wired in 06-04 (CombatScene._setup_initial_draw);
+	## buff_starting_relic wired in 06-05 (DungeonScene._ready).
+	var hp_bonus: int = 0
+	if MetaData.permanent_buffs.get("buff_max_hp_1", false):
+		hp_bonus += 2
+	if MetaData.permanent_buffs.get("buff_max_hp_2", false):
+		hp_bonus += 2
+	max_hp = starting_hp + hp_bonus
+	hp = max_hp
+	credits = 5 if MetaData.permanent_buffs.get("buff_starting_credits", false) else 0
 	floor = 1
 	deck = ["strike", "strike", "strike", "defend", "defend", "defend"]
 	relics = []
