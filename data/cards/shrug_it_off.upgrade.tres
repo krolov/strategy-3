@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=4 format=3 uid="uid://card05shrugitoffplus"]
+
+[ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
+[ext_resource type="Script" path="res://scripts/resources/effects/block_effect.gd" id="2_block"]
+
+[sub_resource type="Resource" id="BlockEffect_1"]
+script = ExtResource("2_block")
+amount = 14
+
+[resource]
+script = ExtResource("1_carddata")
+id = ""
+card_name = ""
+cost = -1
+description = "Gain 14 Block."
+effects = Array[Resource]([SubResource("BlockEffect_1")])
