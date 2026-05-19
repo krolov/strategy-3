@@ -33,6 +33,7 @@ func reset_for_new_run(starting_hp: int = 80) -> void:
 	cleared_rooms = []
 	dungeon_result = {}
 	return_room_id = -1
+	RunStats.reset_run_counters()  ## Phase 5: clear per-run pick-rate counters (D-B-02).
 
 ## Populates fields from a saved Dictionary. Uses .get(key, default) for forward-compatibility:
 ## missing keys (from older saves) silently take the default rather than crashing.

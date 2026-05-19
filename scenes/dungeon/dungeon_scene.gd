@@ -475,6 +475,7 @@ func _show_victory_overlay() -> void:
 	overlay.add_child(label)
 	$HUD.add_child(overlay)
 	_can_move = false
+	Events.run_ended.emit({"victory": true, "floor": RunData.floor})  ## Phase 5 D-B-02: flush pick-rate stats on successful run.
 	## Phase 7 will replace this with a proper victory screen.
 
 # ---------------------------------------------------------------------------
