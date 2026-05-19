@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Executing Phase 05
-stopped_at: Phase 5 context gathered
-last_updated: "2026-05-19T18:57:09.909Z"
-last_activity: 2026-05-19 -- Phase 05 execution started
+status: Phase 05 complete
+stopped_at: Phase 05 complete; 161/161 tests GREEN; 3 manual UATs deferred
+last_updated: "2026-05-19T19:00:00.000Z"
+last_activity: 2026-05-19 -- Phase 05 complete; all 5 plans executed; verifier PASS (6/6 must-haves); 3 manual UATs deferred to v1.0 sign-off
 progress:
   total_phases: 9
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 36
-  completed_plans: 31
-  percent: 86
+  completed_plans: 36
+  percent: 100
 ---
 
 # Project State
@@ -21,18 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-17)
 
 **Core value:** Затягивающий цикл «исследование лабиринта → сбор карт → победа боссов» с permadeath и meta-progression, который мотивирует начать новый забег сразу после смерти.
-**Current focus:** Phase 05 — card-upgrades-and-balance
+**Current focus:** Phase 05 complete; ready for Phase 06
 
 ## Current Position
 
-Phase: 05 (card-upgrades-and-balance) — EXECUTING
-Plan: 1 of 5
-Phase: 05 (card-upgrades-and-balance) — NEXT
-Last activity: 2026-05-19 -- Phase 05 execution started
+Phase: 05 (card-upgrades-and-balance) — COMPLETE
+Phase: 06 — NEXT
+Last activity: 2026-05-19 -- Phase 05 complete; all 5 plans executed; verifier PASS; 3 manual UATs deferred
 
 Progress: [██████████] 100%
 
-Next: Phase 4 (Economy and Relics)
+Next: Phase 6
+
+## Deferred Items (carry forward to v1.0 sign-off)
+
+- **Plan 05-04 — Rest loop 9-step UAT** (scene transition + row visuals + pick/skip mutation + cleared-room guard + upgraded-card damage)
+- **Plan 05-05 Smoke A** — Shop Remove blocked when credits < 50 (no automated test)
+- **Plan 05-05 Smoke B** — Deck viewer reflects shop removal immediately
 
 ## Performance Metrics
 
