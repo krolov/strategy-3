@@ -129,7 +129,14 @@ Plans:
   1. A rest site room offers the player the choice to upgrade one card in their deck; the upgraded version has visibly improved stats or text and is stored as a distinct CardData instance
   2. The shop's card-removal service successfully removes the selected card from the deck and deducts the correct gold cost; the deck viewer reflects the change immediately
   3. No single card dominates pick-rate data to the point of making all other cards irrelevant (assessed via logged metrics from Phase 2's hook)
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Wave 0: Scaffold 3 GUT test files (overlay merge, RunStats, RestScene deck mutation) — 22 RED tests total
+- [ ] 05-02-PLAN.md — CardRegistry overlay merge + GameState.Phase.REST + 8 .upgrade.tres files (CARD-05)
+- [ ] 05-03-PLAN.md — RunStats autoload (8th) + Events.run_ended emit + RunData.reset_for_new_run hook + project.godot registration (CARD-05)
+- [ ] 05-04-PLAN.md — RestScene (.tscn + .gd) + DungeonScene rest routing + human-verified end-to-end loop (CARD-05)
+- [ ] 05-05-PLAN.md — CARD-06 verification (regression smoke + credit-block and deck-viewer manual smoke checks) (CARD-06)
 
 ### Phase 6: Meta-Progression and Save/Load
 **Goal**: Permadeath is enforced, cross-run unlocks (new cards, new relics, permanent minor buffs) are earned via meta currency, both save files are fully implemented, and the death screen shows run statistics plus earned currency.
