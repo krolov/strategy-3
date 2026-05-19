@@ -106,7 +106,28 @@ func _ready() -> void:
 		deck_button.pressed.connect(_on_deck_button_pressed)
 	if deck_close_btn != null:
 		deck_close_btn.pressed.connect(func(): deck_viewer_layer.visible = false)
+	## Phase 6 D-B-03: grant a random starting relic on floor 1 entry when the buff is owned.
+	## Guards: only fires once per run (RunData.relics.is_empty()) and only at floor 1 entry.
+	## Revisits to floor 1 mid-run cannot occur (no staircase travels down), but the
+	## relics.is_empty() guard remains the authoritative consume-once gate.
+	if (MetaData.permanent_buffs.get("buff_starting_relic", false)
+			and RunData.floor == 1
+			and RunData.relics.is_empty()):
+		_grant_starting_relic()
 	_load_floor(RunData.floor)
+
+## Phase 6 D-B-03: grant one random relic from RelicRegistry.get_unlocked_pool()
+## using a per-run deterministic seed (dungeon_seed + 7777 offset).
+func _grant_starting_relic() -> void:
+	var pool: Array = RelicRegistry.get_unlocked_pool()
+	if pool.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = max(1, RunData.dungeon_seed + 7777)
+	var picked: RelicData = pool[rng.randi_range(0, pool.size() - 1)]
+	if picked == null:
+		return
+	RunData.relics.append(picked.id)
 
 func _exit_tree() -> void:
 	## WR-02: disconnect signal to prevent stale handlers if multiple DungeonScene
