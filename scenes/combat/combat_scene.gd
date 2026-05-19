@@ -604,6 +604,37 @@ func _end_combat() -> void:
 	var timer := get_tree().create_timer(COMBAT_END_DELAY)
 	timer.timeout.connect(_on_restart_timer_timeout, CONNECT_ONE_SHOT)
 
+## Phase 6 D-P-01 / D-P-02: end-of-run finalize for both loss and floor-3 boss victory.
+## Order (D-S-06 / R-01 critical): compute df → award meta → snapshot → delete_run → reset → transition.
+## Snapshot MUST happen BEFORE reset_for_new_run() wipes floor/deck/kills.
+func _finalize_run(victory: bool) -> void:
+	## 1. Compute Data Fragments earned (D-C-02): 5 per floor + 20 per boss + 50 victory bonus.
+	var df_earned: int = 5 * RunData.floor
+	if GameState.pending_room_type == "boss":
+		df_earned += 20
+	if victory:
+		df_earned += 50
+	## 2. Award df (persists meta.sav synchronously inside award_data_fragments).
+	MetaData.award_data_fragments(df_earned)
+	## 3. Snapshot for RunSummaryScene (R-01: BEFORE reset_for_new_run wipes state).
+	GameState.pending_run_outcome = {
+		"victory": victory,
+		"floor": RunData.floor,
+		"kills": RunStats.kills_this_run,
+		"df_earned": df_earned,
+		"deck": RunData.deck.duplicate(),
+	}
+	## 4. Delete run save (permadeath D-P-01 step 2).
+	SaveManager.delete_run()
+	## 5. Reset in-run state (applies permanent buffs via 06-02 RunData changes).
+	RunData.reset_for_new_run()
+	## 6. Consume pending_room_* before scene change so a dungeon reload reads cleanly.
+	GameState.pending_room_id = -1
+	GameState.pending_room_type = ""
+	## 7. Transition to RunSummaryScene with the correct terminal phase.
+	var target_phase: GameState.Phase = GameState.Phase.VICTORY if victory else GameState.Phase.DEATH
+	GameState.transition_to(target_phase, "res://scenes/run_summary/run_summary_scene.tscn")
+
 func _on_restart_timer_timeout() -> void:
 	## Guard: node may have been freed if the scene exited while the timer was pending.
 	if not is_instance_valid(self):
@@ -620,11 +651,9 @@ func _on_restart_timer_timeout() -> void:
 		var award_amount: int = rng.randi_range(15, 40)
 		RunData.credits += award_amount
 		_show_credit_award_popup(award_amount)
-		## CR-01: Check for boss victory on floor 3 and route to victory scene.
+		## Phase 6 D-P-02: floor-3 boss kill = full-run victory → finalize, no RewardScene.
 		if RunData.floor == 3 and GameState.pending_room_type == "boss":
-			GameState.pending_room_id = -1    # consume
-			GameState.pending_room_type = ""  # consume
-			GameState.transition_to(GameState.Phase.VICTORY, "res://scenes/dungeon/dungeon_scene.tscn")
+			_finalize_run(true)
 			return
 		## Phase 4: non-boss victory → RewardScene (D-CR-01).
 		## Pass floor loot card ID to RewardScene via GameState (consume-once pattern).
@@ -636,9 +665,9 @@ func _on_restart_timer_timeout() -> void:
 		return
 	GameState.pending_room_id = -1    # consume
 	GameState.pending_room_type = ""  # consume
-	# Phase 3: return to dungeon after combat instead of reloading combat scene.
-	# Per RESEARCH.md Open Question 1 resolution.
-	GameState.transition_to(GameState.Phase.DUNGEON, "res://scenes/dungeon/dungeon_scene.tscn")
+	## Phase 6 D-P-01: loss path → finalize run (delete save, award df, snapshot, reset, transition to DEATH).
+	_finalize_run(false)
+	return
 
 # ---------------------------------------------------------------------------
 # Enemy intent helpers
