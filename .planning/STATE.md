@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 4 UI-SPEC approved
-last_updated: "2026-05-18T21:51:47.451Z"
-last_activity: 2026-05-18 -- Phase 04 execution started
+stopped_at: Phase 5 context gathered
+last_updated: "2026-05-19T18:19:49.023Z"
+last_activity: 2026-05-19 -- Phase 04 complete; all 9 plans executed; 139/139 GUT tests passing
 progress:
   total_phases: 9
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 31
-  completed_plans: 22
-  percent: 71
+  completed_plans: 31
+  percent: 100
 ---
 
 # Project State
@@ -21,14 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-17)
 
 **Core value:** Затягивающий цикл «исследование лабиринта → сбор карт → победа боссов» с permadeath и meta-progression, который мотивирует начать новый забег сразу после смерти.
-**Current focus:** Phase 04 — economy-and-relics
+**Current focus:** Phase 05 — card-upgrades-and-balance
 
 ## Current Position
 
-Phase: 04 (economy-and-relics) — EXECUTING
-Plan: 1 of 9
-Status: Executing Phase 04
-Last activity: 2026-05-18 -- Phase 04 execution started
+Phase: 04 (economy-and-relics) — COMPLETE
+Phase: 05 (card-upgrades-and-balance) — NEXT
+Last activity: 2026-05-19 -- Phase 04 complete; all 9 plans executed; 139/139 GUT tests passing
 
 Progress: [██████████] 100%
 
@@ -99,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-18T20:59:08.533Z
-Stopped at: Phase 4 UI-SPEC approved
-Resume file: .planning/phases/04-economy-and-relics/04-UI-SPEC.md
+Last session: 2026-05-19T18:19:49.005Z
+Stopped at: Phase 5 context gathered
+Resume file: .planning/phases/05-card-upgrades-and-balance/05-CONTEXT.md
