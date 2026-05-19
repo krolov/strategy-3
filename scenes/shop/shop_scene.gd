@@ -36,27 +36,31 @@ func _ready() -> void:
 	leave_button.pressed.connect(_on_leave_pressed)
 
 func _generate_inventory() -> void:
-	var all_card_ids: Array = CardRegistry.get_all_ids()
-	var all_relic_ids: Array = RelicRegistry.get_all_ids()
+	## Phase 6 D-U-04: pull from unlock-filtered pool, not raw registry.
+	## get_unlocked_pool() returns CardData/RelicData objects — extract .id for shop entry dict.
+	var card_pool: Array = CardRegistry.get_unlocked_pool()
+	var relic_pool: Array = RelicRegistry.get_unlocked_pool()
 
 	var card_count: int = _rng.randi_range(3, 4)
 	for _i in card_count:
-		if all_card_ids.is_empty():
+		if card_pool.is_empty():
 			break
-		var idx: int = _rng.randi_range(0, all_card_ids.size() - 1)
+		var idx: int = _rng.randi_range(0, card_pool.size() - 1)
+		var card: CardData = card_pool[idx]
 		_shop_cards.append({
-			"id": all_card_ids[idx],
+			"id": card.id,
 			"price": _rng.randi_range(CARD_PRICE_MIN, CARD_PRICE_MAX),
 			"sold": false
 		})
 
 	var relic_count: int = _rng.randi_range(1, 2)
 	for _i in relic_count:
-		if all_relic_ids.is_empty():
+		if relic_pool.is_empty():
 			break
-		var idx: int = _rng.randi_range(0, all_relic_ids.size() - 1)
+		var idx: int = _rng.randi_range(0, relic_pool.size() - 1)
+		var relic: RelicData = relic_pool[idx]
 		_shop_relics.append({
-			"id": all_relic_ids[idx],
+			"id": relic.id,
 			"price": _rng.randi_range(RELIC_PRICE_MIN, RELIC_PRICE_MAX),
 			"sold": false
 		})

@@ -521,9 +521,11 @@ func _assign_enemy_ids() -> void:
 			## Seeded deterministically so revisiting gives same result.
 			room["floor_loot"] = (rng.randf() < 0.30)
 			if room["floor_loot"]:
-				var all_ids: Array = CardRegistry.get_all_ids()
-				if not all_ids.is_empty():
-					room["loot_card_id"] = all_ids[rng.randi_range(0, all_ids.size() - 1)]
+				## Phase 6 D-U-04: floor loot must respect unlock filter.
+				var pool: Array = CardRegistry.get_unlocked_pool()
+				if not pool.is_empty():
+					var picked: CardData = pool[rng.randi_range(0, pool.size() - 1)]
+					room["loot_card_id"] = picked.id
 				else:
 					room["floor_loot"] = false  ## guard: empty pool means no loot
 					room["loot_card_id"] = ""

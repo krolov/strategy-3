@@ -20,13 +20,14 @@ func _ready() -> void:
 	## Seed RNG for card selection — different offset from combat/shop.
 	_rng.seed = max(1, RunData.dungeon_seed + RunData.floor * 1000 + 100)
 
-	## Pick 3 random cards from the full CardRegistry pool (D-CR-02).
-	var all_ids: Array = CardRegistry.get_all_ids()
+	## Pick 3 random cards from the unlock-filtered CardRegistry pool (D-CR-02).
+	## Phase 6 D-U-04: filter unlockables out of reward picks based on MetaData.unlocked_cards.
+	var pool: Array = CardRegistry.get_unlocked_pool()
 	for _i in 3:
-		if all_ids.is_empty():
+		if pool.is_empty():
 			break
-		var idx: int = _rng.randi_range(0, all_ids.size() - 1)
-		var card_data: CardData = CardRegistry.get_card(all_ids[idx])
+		var idx: int = _rng.randi_range(0, pool.size() - 1)
+		var card_data: CardData = pool[idx]
 		if card_data != null:
 			_spawn_reward_card(card_data)
 
