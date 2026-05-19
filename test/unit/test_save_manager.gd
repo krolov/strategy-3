@@ -15,6 +15,11 @@ func after_each() -> void:
 	var meta_path := "user://meta.sav"
 	if FileAccess.file_exists(meta_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(meta_path))
+	## Phase 6: reset MetaData mutation state so tests don't bleed across files.
+	MetaData.data_fragments = 0
+	MetaData.unlocked_cards = []
+	MetaData.unlocked_relics = []
+	MetaData.permanent_buffs = {}
 
 # ---
 # RunData round-trip tests
@@ -137,3 +142,26 @@ func test_delete_run_removes_save_file() -> void:
 func test_load_run_returns_empty_dict_when_no_save_exists() -> void:
 	var result := SaveManager.load_run()
 	assert_eq(result, {}, "load_run must return empty Dictionary when no save file exists")
+
+# ---
+# Phase 6 — extended save_run + save_meta schemas + load_run_with_routing
+# ---
+
+func test_save_run_writes_last_phase_and_path() -> void:
+	GameState.current_phase = GameState.Phase.DUNGEON
+	RunData.reset_for_new_run()
+	SaveManager.save_run(RunData)
+	var loaded := SaveManager.load_run()
+	assert_eq(loaded.get("last_phase"), int(GameState.Phase.DUNGEON), "last_phase must equal current_phase int")
+	assert_eq(loaded.get("last_scene_path"), "res://scenes/dungeon/dungeon_scene.tscn", "last_scene_path must map to dungeon scene for DUNGEON phase")
+
+func test_save_meta_writes_data_fragments() -> void:
+	MetaData.data_fragments = 99
+	SaveManager.save_meta(MetaData)
+	var loaded := SaveManager.load_meta()
+	assert_eq(loaded.get("data_fragments"), 99, "data_fragments must survive save_meta/load_meta round-trip")
+
+func test_load_run_with_routing_returns_empty_when_no_save() -> void:
+	SaveManager.delete_run()
+	var data: Dictionary = SaveManager.load_run_with_routing()
+	assert_true(data.is_empty(), "load_run_with_routing must return empty Dictionary when no save exists")
