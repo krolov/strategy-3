@@ -397,6 +397,7 @@ func _handle_room_entry(room: Dictionary) -> void:
 			RunData.floor += 1
 			_load_floor(RunData.floor)
 		"shop":
+			RunData.return_room_id = room.get("id", -1)
 			_can_move = false
 			GameState.transition_to(GameState.Phase.SHOP, "res://scenes/shop/shop_scene.tscn")
 		"rest":
