@@ -138,6 +138,11 @@ var rng := RandomNumberGenerator.new()
 ## Consumed in _ready() (consume-once pattern). Passed back via pending_loot_card_id to RewardScene.
 var _combat_loot_card_id: String = ""
 
+## Phase 6 D-B-03 (buff_starting_card_draw half): tracks whether the first PLAYER_TURN
+## of this combat has happened yet. The buff applies ONLY on the first turn — set to
+## true in _start_combat, consumed (set to false) in _start_player_turn after the draw.
+var _first_player_turn_pending: bool = true
+
 # ---------------------------------------------------------------------------
 # Lifecycle
 # ---------------------------------------------------------------------------
@@ -212,6 +217,10 @@ func _start_combat() -> void:
 	## Phase 4: apply relic combat-start effects (D-R-01, RELI-01).
 	RelicRegistry.apply_combat_start_effects(player_entity)
 
+	## Phase 6 D-B-03: arm the first-turn buff gate so buff_starting_card_draw
+	## fires exactly once at the start of the first PLAYER_TURN of this combat.
+	_first_player_turn_pending = true
+
 	## Begin combat.
 	_set_state(State.PLAYER_TURN)
 
@@ -261,7 +270,13 @@ func _start_player_turn(skip_draw: bool = false) -> void:
 		var extra_draws: int = relic_bonuses.get("extra_draws", 0)
 
 		## D-05: Draw 3 cards at turn start (plus any relic bonus draws).
-		_draw_cards(3 + extra_draws)
+		## Phase 6 D-B-03: +1 if buff_starting_card_draw owned AND this is the first player turn of the combat.
+		## Subsequent turns receive only the base 3 + relic bonuses (no buff bonus).
+		var starting_bonus: int = 0
+		if _first_player_turn_pending and MetaData.permanent_buffs.get("buff_starting_card_draw", false):
+			starting_bonus = 1
+		_first_player_turn_pending = false   ## consume — first-turn flag clears regardless of buff ownership
+		_draw_cards(3 + extra_draws + starting_bonus)
 
 		## D-I-02: Show intent at every genuine turn start so player can see upcoming attack.
 		_refresh_intent_display()
