@@ -2,7 +2,7 @@ extends Node
 
 ## Scene phase tracker. The ONLY place that calls change_scene_to_file().
 ## Does NOT hold in-run content (hp, deck, gold) — that belongs in RunData.
-enum Phase { MAIN_MENU, DUNGEON, COMBAT, SHOP, REWARD, DEATH, VICTORY }
+enum Phase { MAIN_MENU, DUNGEON, COMBAT, SHOP, REWARD, REST, DEATH, VICTORY }
 
 var current_phase: Phase = Phase.MAIN_MENU
 
