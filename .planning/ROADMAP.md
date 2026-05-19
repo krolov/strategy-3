@@ -190,6 +190,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 3. Enemy System and Dungeon | 0/6 | Not started | - |
 | 4. Economy and Relics | 0/9 | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
-| 6. Meta-Progression and Save/Load | 5/5 | Complete   | 2026-05-19 |
+| 6. Meta-Progression and Save/Load | 5/5 | Complete    | 2026-05-19 |
 | 7. UI Shell | 0/TBD | Not started | - |
 | 8. Content and Polish | 0/TBD | Not started | - |
