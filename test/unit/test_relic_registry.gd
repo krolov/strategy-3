@@ -38,9 +38,20 @@ func test_relic_registry_get_relic_returns_null_for_unknown() -> void:
 	var result = RelicRegistry.get_relic("nonexistent_relic_xyz")
 	assert_null(result, "get_relic with unknown ID must return null")
 
-func test_relic_registry_get_all_ids_returns_10_ids() -> void:
+func test_relic_registry_get_all_ids_returns_15_ids() -> void:
+	## Phase 6 06-02: registry now holds 10 base + 5 placeholder unlockable relics (D-U-02).
+	## Reward/shop pickers must use get_unlocked_pool() (D-U-04, scoped to 06-05) to filter.
 	var ids: Array = RelicRegistry.get_all_ids()
-	assert_eq(ids.size(), 10, "RelicRegistry must have exactly 10 relics registered")
+	assert_eq(ids.size(), 15, "RelicRegistry must have 10 base + 5 unlockable relics registered")
+	var base_count: int = 0
+	var unlockable_count: int = 0
+	for id in ids:
+		if (id as String).begins_with("unlockable_"):
+			unlockable_count += 1
+		else:
+			base_count += 1
+	assert_eq(base_count, 10, "Must have 10 base relics")
+	assert_eq(unlockable_count, 5, "Must have 5 unlockable relics")
 
 func test_apply_combat_start_effects_adds_block_from_iron_plating() -> void:
 	RunData.relics = ["iron_plating"]
