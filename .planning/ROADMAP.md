@@ -154,7 +154,7 @@ Plans:
 - [x] 06-01-PLAN.md — MetaData data_fragments + BUFF_CATALOG + mutation API + SaveManager schema extension + GUT tests (META-02/03/04/05)
 - [x] 06-02-PLAN.md — RunData permanent buffs + RunStats kills_this_run + Registry get_unlocked_pool + 13 placeholder .tres + .tres smoke test + GUT tests (META-02/03/04)
 - [x] 06-03-PLAN.md — GameState mid-run save trigger + main_scene Continue routing + _resolve_continue_routing helper + GUT tests (META-01/05)
-- [ ] 06-04-PLAN.md — Combat _finalize_run permadeath flow + RunSummaryScene + buff_starting_card_draw consumer + integration test (META-01/04/05/06)
+- [x] 06-04-PLAN.md — Combat _finalize_run permadeath flow + RunSummaryScene + buff_starting_card_draw consumer + integration test (META-01/04/05/06)
 - [ ] 06-05-PLAN.md — Picker rewire to get_unlocked_pool (reward/shop/dungeon treasure loot, D-U-04) + buff_starting_relic consumer in DungeonScene._ready (D-B-03) + GUT tests (META-02/03/04)
 
 ### Phase 7: UI Shell

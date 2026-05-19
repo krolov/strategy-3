@@ -4,14 +4,14 @@ milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
 stopped_at: Phase 6 context gathered
-last_updated: "2026-05-19T22:59:24.107Z"
+last_updated: "2026-05-19T23:15:46.870Z"
 last_activity: 2026-05-19
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 41
-  completed_plans: 39
-  percent: 95
+  completed_plans: 40
+  percent: 98
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-17)
 ## Current Position
 
 Phase: 06 (meta-progression-and-save-load) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Phase: 06 — NEXT
 Last activity: 2026-05-19
 
@@ -65,6 +65,7 @@ Next: Phase 6
 | Phase 03.1 P01 | 3m | 2 tasks | 2 files |
 | Phase 03.1 P02 | 90s | 2 tasks | 2 files |
 | Phase 06 P03 | 11 | 3 tasks | 4 files |
+| Phase 06 P04 | 12min | 4 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Recent decisions affecting current work:
 - Phase 03.1: floor_layer.get_cell_atlas_coords() for wall collision is deterministic; RayCast2D has async physics init timing issues
 - [Phase ?]: Phase 6: Save BEFORE change_scene_to_file in transition_to so state survives scene-swap failures (D-R-01)
 - [Phase ?]: Phase 6: COMBAT mid-state cannot resume; _resolve_continue_routing rewrites to DUNGEON (D-R-05)
+- [Phase ?]: 06-04: _finalize_run snapshots pending_run_outcome BEFORE RunData.reset_for_new_run (R-01 order-of-ops)
+- [Phase ?]: 06-04: buff_starting_card_draw consumed via _first_player_turn_pending flag pattern (first turn only)
+- [Phase ?]: 06-04: RunSummaryScene uses consume-once pattern mirroring pending_loot_card_id
 
 ### Pending Todos
 
@@ -108,6 +112,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-19T22:59:05.712Z
+Last session: 2026-05-19T23:15:35.078Z
 Stopped at: Phase 6 context gathered
 Resume file: None
