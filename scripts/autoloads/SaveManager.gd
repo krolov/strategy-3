@@ -6,6 +6,17 @@ extends Node
 const RUN_SAVE_PATH = "user://run.sav"
 const META_SAVE_PATH = "user://meta.sav"
 
+## Phase 6 D-R-02: maps GameState.Phase to its default scene path. Used in save_run to record
+## last_scene_path so main_scene._on_continue_pressed can restore to the right scene.
+func _scene_path_for_phase(phase: int) -> String:
+	match phase:
+		int(GameState.Phase.DUNGEON): return "res://scenes/dungeon/dungeon_scene.tscn"
+		int(GameState.Phase.COMBAT):  return "res://scenes/combat/combat_scene.tscn"
+		int(GameState.Phase.SHOP):    return "res://scenes/shop/shop_scene.tscn"
+		int(GameState.Phase.REWARD):  return "res://scenes/reward/reward_scene.tscn"
+		int(GameState.Phase.REST):    return "res://scenes/rest/rest_scene.tscn"
+		_: return "res://scenes/dungeon/dungeon_scene.tscn"
+
 func save_run(run_data: RunData) -> void:
 	var file := FileAccess.open(RUN_SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -21,7 +32,9 @@ func save_run(run_data: RunData) -> void:
 		"deck": run_data.deck,
 		"relics": run_data.relics,
 		"dungeon_seed": run_data.dungeon_seed,
-		"status_effects": run_data.status_effects
+		"status_effects": run_data.status_effects,
+		"last_phase": int(GameState.current_phase),         ## Phase 6 D-R-02
+		"last_scene_path": _scene_path_for_phase(int(GameState.current_phase))  ## Phase 6 D-R-02
 	})
 
 func load_run() -> Dictionary:
@@ -48,7 +61,8 @@ func save_meta(meta_data: MetaData) -> void:
 		"unlocked_cards": meta_data.unlocked_cards,
 		"unlocked_relics": meta_data.unlocked_relics,
 		"permanent_buffs": meta_data.permanent_buffs,
-		"run_count": meta_data.run_count
+		"run_count": meta_data.run_count,
+		"data_fragments": meta_data.data_fragments    ## Phase 6 D-C-03
 	})
 
 func load_meta() -> Dictionary:
@@ -59,3 +73,11 @@ func load_meta() -> Dictionary:
 		push_error("SaveManager: could not open meta save for reading")
 		return {}
 	return file.get_var()
+
+## Phase 6 D-R-04: returns same dict as load_run() but downstream callers
+## (main_scene._on_continue_pressed) read .get("last_phase", DUNGEON) and
+## .get("last_scene_path", dungeon.tscn) for safe routing on legacy saves.
+## Kept as a thin alias of load_run() so the routing contract is grep-able
+## without complicating load_run itself.
+func load_run_with_routing() -> Dictionary:
+	return load_run()
