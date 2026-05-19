@@ -28,9 +28,25 @@ var pending_room_type: String = ""
 ## Cleared by RewardScene._ready() immediately after reading (consume-once pattern).
 var pending_loot_card_id: String = ""
 
+## Pending run-end snapshot for CombatScene._finalize_run → RunSummaryScene handoff (D-S-01, Phase 6).
+## Set by CombatScene._finalize_run() BEFORE RunData.reset_for_new_run() wipes gameplay state.
+## Cleared by RunSummaryScene._ready() immediately after reading (consume-once pattern).
+## Keys: {victory: bool, floor: int, kills: int, df_earned: int, deck: Array[String]}
+var pending_run_outcome: Dictionary = {}
+
+## Phase 6 D-R-01: phases that trigger automatic run.sav persistence on transition.
+## Excludes MAIN_MENU/DEATH/VICTORY (entering these means the run is over or not started).
+const _IN_RUN_PHASES: Array = [
+	Phase.DUNGEON, Phase.COMBAT, Phase.SHOP, Phase.REWARD, Phase.REST
+]
+
 ## Transition to a new game phase and optionally swap the scene.
 ## All scene transitions in the game MUST go through this method.
 func transition_to(phase: Phase, scene_path: String = "") -> void:
 	current_phase = phase
+	## Phase 6 D-R-01: persist run BEFORE scene change so state is on disk
+	## even if change_scene_to_file fails. Synchronous, no signal indirection.
+	if phase in _IN_RUN_PHASES:
+		SaveManager.save_run(RunData)
 	if scene_path != "":
 		get_tree().change_scene_to_file(scene_path)
