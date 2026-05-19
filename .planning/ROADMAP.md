@@ -136,7 +136,7 @@ Plans:
 - [x] 05-02-PLAN.md — CardRegistry overlay merge + GameState.Phase.REST + 8 .upgrade.tres files (CARD-05)
 - [x] 05-03-PLAN.md — RunStats autoload (8th) + Events.run_ended emit + RunData.reset_for_new_run hook + project.godot registration (CARD-05)
 - [x] 05-04-PLAN.md — RestScene (.tscn + .gd) + DungeonScene rest routing + human-verified end-to-end loop (CARD-05)
-- [ ] 05-05-PLAN.md — CARD-06 verification (regression smoke + credit-block and deck-viewer manual smoke checks) (CARD-06)
+- [x] 05-05-PLAN.md — CARD-06 verification (regression smoke + credit-block and deck-viewer manual smoke checks) (CARD-06)
 
 ### Phase 6: Meta-Progression and Save/Load
 **Goal**: Permadeath is enforced, cross-run unlocks (new cards, new relics, permanent minor buffs) are earned via meta currency, both save files are fully implemented, and the death screen shows run statistics plus earned currency.
