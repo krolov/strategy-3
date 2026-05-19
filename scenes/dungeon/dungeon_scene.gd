@@ -415,7 +415,13 @@ func _handle_room_entry(room: Dictionary) -> void:
 			_can_move = false
 			GameState.transition_to(GameState.Phase.SHOP, "res://scenes/shop/shop_scene.tscn")
 		"rest":
-			pass  ## Phase 5 stub — rest site (card upgrade) not yet implemented
+			if room.get("cleared", false):
+				return   ## D-R-06: cleared rest room never re-offers
+			GameState.pending_room_id = room.get("id", -1)
+			GameState.pending_room_type = room.get("type", "")
+			RunData.return_room_id = room.get("id", -1)
+			_can_move = false
+			GameState.transition_to(GameState.Phase.REST, "res://scenes/rest/rest_scene.tscn")
 
 # ---------------------------------------------------------------------------
 # Combat return (resume after combat ends)
