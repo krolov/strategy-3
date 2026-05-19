@@ -14,6 +14,10 @@ var status_effects: Dictionary = {}  ## e.g. {"strength": 2, "poison": 0}
 ## Cleared combat/boss room IDs — persisted across scene transitions (CR-01 fix).
 ## DungeonScene writes to this before transitioning; reads on each _load_floor().
 var cleared_rooms: Array[int] = []
+## Cached dungeon result for the current floor — rooms (with mutable state) + corridor/floor tiles.
+## Generated once; reused on combat/shop returns so fog and cleared state are never lost.
+## Cleared when advancing to a new floor (staircase) or starting a new run.
+var dungeon_result: Dictionary = {}
 var return_room_id: int = -1
 
 ## Resets all fields for a fresh run. Call when starting a new game.
@@ -22,11 +26,12 @@ func reset_for_new_run(starting_hp: int = 80) -> void:
 	max_hp = starting_hp
 	credits = 0
 	floor = 1
-	deck = ["strike", "defend"]
+	deck = ["strike", "strike", "strike", "defend", "defend", "defend"]
 	relics = []
 	dungeon_seed = randi()
 	status_effects = {}
 	cleared_rooms = []
+	dungeon_result = {}
 	return_room_id = -1
 
 ## Populates fields from a saved Dictionary. Uses .get(key, default) for forward-compatibility:
@@ -44,4 +49,5 @@ func populate_from_save(data: Dictionary) -> void:
 	dungeon_seed = data.get("dungeon_seed", 0)
 	status_effects = data.get("status_effects", {})
 	cleared_rooms.assign(data.get("cleared_rooms", []))
+	dungeon_result = {}  ## always re-generate on load from save; in-memory only
 	return_room_id = data.get("return_room_id", -1)

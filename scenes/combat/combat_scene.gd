@@ -260,8 +260,8 @@ func _start_player_turn(skip_draw: bool = false) -> void:
 		## extra_draws: added to draw count below.
 		var extra_draws: int = relic_bonuses.get("extra_draws", 0)
 
-		## D-05: Draw 5 cards at turn start (plus any relic bonus draws).
-		_draw_cards(5 + extra_draws)
+		## D-05: Draw 3 cards at turn start (plus any relic bonus draws).
+		_draw_cards(3 + extra_draws)
 
 		## D-I-02: Show intent at every genuine turn start so player can see upcoming attack.
 		_refresh_intent_display()

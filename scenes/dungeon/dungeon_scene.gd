@@ -133,28 +133,36 @@ func _load_floor(floor_num: int) -> void:
 	for child in room_icon_layer.get_children():
 		child.queue_free()
 
-	## Generate dungeon. Seed = dungeon_seed + floor for floor-unique layouts (D-02, Pitfall 5).
-	var generator := BSPGenerator.new()
-	var seed_value: int = RunData.dungeon_seed + floor_num
-	var result: Dictionary = generator.generate(seed_value, MAP_SIZE)
+	## Use cached dungeon result if available for this floor; otherwise generate and cache.
+	## This preserves fog/cleared/revealed state across combat and shop scene transitions.
+	var result: Dictionary
+	if not RunData.dungeon_result.is_empty() and RunData.dungeon_result.get("floor", -1) == floor_num:
+		result = RunData.dungeon_result
+	else:
+		var generator := BSPGenerator.new()
+		var seed_value: int = RunData.dungeon_seed + floor_num
+		result = generator.generate(seed_value, MAP_SIZE)
+		result["floor"] = floor_num
+
+		## On floor 3, replace staircase room with boss room (D-13).
+		if floor_num == 3:
+			for i in range(result.get("rooms", []).size()):
+				if result["rooms"][i]["type"] == "staircase":
+					result["rooms"][i]["type"] = "boss"
+					break
+
+		## Assign enemy IDs to combat rooms (uses seeded RNG — idempotent for same seed).
+		_rooms = result.get("rooms", [])
+		_assign_enemy_ids()
+
+		## CR-01: Restore cleared state from RunData.cleared_rooms.
+		for room in _rooms:
+			if RunData.cleared_rooms.has(room["id"]):
+				room["cleared"] = true
+
+		RunData.dungeon_result = result
 
 	_rooms = result.get("rooms", [])
-
-	## On floor 3, replace staircase room with boss room (D-13).
-	if floor_num == 3:
-		for i in range(_rooms.size()):
-			if _rooms[i]["type"] == "staircase":
-				_rooms[i]["type"] = "boss"
-				break
-
-	## Assign enemy IDs to combat rooms.
-	_assign_enemy_ids()
-
-	## CR-01: Restore cleared state from RunData.cleared_rooms so exploration persists
-	## across DungeonScene reloads caused by change_scene_to_file().
-	for room in _rooms:
-		if RunData.cleared_rooms.has(room["id"]):
-			room["cleared"] = true
 
 	## Build lookup dictionaries.
 	for room in _rooms:
@@ -184,7 +192,11 @@ func _load_floor(floor_num: int) -> void:
 			RunData.return_room_id = -1
 		var start_center: Vector2i = start_room["rect"].get_center() as Vector2i
 		player_token.position = Vector2(start_center) * TILE_SIZE
-		## Reveal the starting room immediately (D-G-04) — update fog only,
+		## Restore previously revealed rooms from cached room dicts (fog survives transitions).
+		for room in _rooms:
+			if room.get("revealed", false):
+				_reveal_room(room)
+		## Reveal the current room immediately (D-G-04) — update fog only,
 		## do NOT call _on_player_moved() which would trigger combat entry.
 		_update_fog(start_center)
 		_update_hud()
@@ -250,6 +262,7 @@ func _reveal_room(room: Dictionary) -> void:
 	if _revealed_rooms.get(room["id"], false):
 		return
 	_revealed_rooms[room["id"]] = true
+	room["revealed"] = true  ## persist in cached room dict so fog survives scene transitions
 	for x in range(room["rect"].position.x, room["rect"].end.x):
 		for y in range(room["rect"].position.y, room["rect"].end.y):
 			fog_layer.erase_cell(Vector2i(x, y))
@@ -395,6 +408,7 @@ func _handle_room_entry(room: Dictionary) -> void:
 				"res://scenes/combat/combat_scene.tscn")
 		"staircase":
 			RunData.floor += 1
+			RunData.dungeon_result = {}  ## clear cache so new floor generates fresh
 			_load_floor(RunData.floor)
 		"shop":
 			RunData.return_room_id = room.get("id", -1)
