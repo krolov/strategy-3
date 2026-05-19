@@ -2,6 +2,14 @@ extends Node
 
 const RelicData = preload("res://scripts/resources/relic_data.gd")
 
+## Phase 6 D-U-02: 5 placeholder unlockable relics registered at boot.
+## Effects + art are stub — Phase 8 will re-author.
+## Filtered out of reward pools until MetaData.unlocked_relics.has(id) — see get_unlocked_pool().
+const UNLOCKABLE_RELIC_IDS: Array[String] = [
+	"unlockable_relic_01", "unlockable_relic_02", "unlockable_relic_03",
+	"unlockable_relic_04", "unlockable_relic_05",
+]
+
 ## RelicRegistry — 7th autoload. Mirrors CardRegistry exactly.
 ## Preloads all relic .tres at boot; provides get_relic(id) lookup.
 ## Owns relic passive effect application (combat_start, turn_start, room_entered, card_played).
@@ -33,6 +41,9 @@ func _ready() -> void:
 	_register(load("res://data/relics/ancient_tome.tres"))
 	_register(load("res://data/relics/shadow_cloak.tres"))
 	_register(load("res://data/relics/whetstone.tres"))
+	## Phase 6 D-U-02: placeholder unlockable relics — gated by MetaData.unlocked_relics in get_unlocked_pool().
+	for uid in UNLOCKABLE_RELIC_IDS:
+		_register(load("res://data/relics/%s.tres" % uid))
 	_connect_signal_driven_relics()
 
 func _register(relic: RelicData) -> void:
@@ -46,6 +57,17 @@ func get_relic(id: String) -> RelicData:
 
 func get_all_ids() -> Array:
 	return _relics.keys()
+
+## Phase 6 D-U-03: returns 10 base relics always + unlockables whose id is in MetaData.unlocked_relics.
+## RewardScene/ShopScene/treasure-room pickers must call this instead of get_all_ids()
+## (D-U-04 call-site rewiring is scoped to Phase 6 plan 05).
+func get_unlocked_pool() -> Array:
+	var pool: Array = []
+	for id in _relics.keys():
+		var is_base: bool = not (id as String).begins_with("unlockable_")
+		if is_base or MetaData.unlocked_relics.has(id):
+			pool.append(_relics[id])
+	return pool
 
 ## Called from CombatScene._start_combat() after player_entity is initialized.
 ## Applies "combat_started" trigger relics: add_block, add_strength, heal_hp, draw_extra, add_energy.

@@ -14,16 +14,32 @@ const BASE_CARD_IDS: Array[String] = [
 	"quick_slash", "heavy_blow", "body_slam", "shrug_it_off"
 ]
 
+## Phase 6 D-U-02: 8 placeholder unlockable cards registered at boot.
+## Effects + art are stub (1 damage, "???" name) — Phase 8 will re-author.
+## Filtered out of reward pools until MetaData.unlocked_cards.has(id) — see get_unlocked_pool().
+const UNLOCKABLE_CARD_IDS: Array[String] = [
+	"unlockable_card_01", "unlockable_card_02", "unlockable_card_03", "unlockable_card_04",
+	"unlockable_card_05", "unlockable_card_06", "unlockable_card_07", "unlockable_card_08",
+]
+
 var _cards: Dictionary = {}  # id -> CardData
 
 func _ready() -> void:
 	_load_base_cards()
+	_load_unlockable_cards()    ## Phase 6 D-U-02
 	_build_upgraded_variants()
 
 func _load_base_cards() -> void:
 	for base_id in BASE_CARD_IDS:
 		var base: CardData = load("res://data/cards/%s.tres" % base_id)
 		register_card(base)
+
+## Phase 6 D-U-02: load placeholder unlockable cards. Stubs only — Phase 8 re-authors.
+func _load_unlockable_cards() -> void:
+	for uid in UNLOCKABLE_CARD_IDS:
+		var c: CardData = load("res://data/cards/%s.tres" % uid)
+		if c != null:
+			register_card(c)
 
 func _build_upgraded_variants() -> void:
 	for base_id in BASE_CARD_IDS:
@@ -75,3 +91,16 @@ func get_card(id: String) -> CardData:
 ## Phase 4 addition: CARD-03, CARD-04.
 func get_all_ids() -> Array:
 	return _cards.keys()
+
+## Phase 6 D-U-03: returns base cards always + unlockables whose id is in MetaData.unlocked_cards.
+## RewardScene/ShopScene/treasure-room pickers must call this instead of get_all_ids()
+## (D-U-04 call-site rewiring is scoped to Phase 6 plan 05).
+func get_unlocked_pool() -> Array:
+	var pool: Array = []
+	for base_id in BASE_CARD_IDS:
+		if _cards.has(base_id):
+			pool.append(_cards[base_id])
+	for uid in UNLOCKABLE_CARD_IDS:
+		if MetaData.unlocked_cards.has(uid) and _cards.has(uid):
+			pool.append(_cards[uid])
+	return pool

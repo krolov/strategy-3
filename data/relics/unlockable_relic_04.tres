@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicData" format=3 uid="uid://unlockrelic04ph6"]
+
+[ext_resource type="Script" path="res://scripts/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = "unlockable_relic_04"
+relic_name = "???"
+description = "Locked — Phase 8 will populate."
+trigger_signal = "combat_ended"
+effect_type = ""
+effect_value = 0
+placeholder_color = Color(0.4, 0.4, 0.4, 1)
