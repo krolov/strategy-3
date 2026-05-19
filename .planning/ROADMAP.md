@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 3: Enemy System and Dungeon** - 5+ enemy types with intent patterns, final boss, BSP dungeon with 3 floors, fog of war, room icons, tile movement
 - [ ] **Phase 4: Economy and Relics** - Gold drops, card rewards, shop (cards + relics + card removal), 10+ relics with passive effects, deck viewer UI
 - [ ] **Phase 5: Card Upgrades and Balance** - Card upgrade system at rest sites, card removal in shop wired to economy, balance pass using pick-rate data
-- [ ] **Phase 6: Meta-Progression and Save/Load** - Permadeath, unlock flow (cards + relics + permanent buffs), meta currency, death screen, full save/load with two-file system
+- [x] **Phase 6: Meta-Progression and Save/Load** - Permadeath, unlock flow (cards + relics + permanent buffs), meta currency, death screen, full save/load with two-file system (completed 2026-05-19)
 - [ ] **Phase 7: UI Shell** - Main menu with New Run / Continue / Progression, meta-progression screen showing unlocks
 - [ ] **Phase 8: Content and Polish** - All 20-30 card .tres files authored and tuned, pixel art integrated, screen transitions, audio
 
@@ -155,7 +155,7 @@ Plans:
 - [x] 06-02-PLAN.md — RunData permanent buffs + RunStats kills_this_run + Registry get_unlocked_pool + 13 placeholder .tres + .tres smoke test + GUT tests (META-02/03/04)
 - [x] 06-03-PLAN.md — GameState mid-run save trigger + main_scene Continue routing + _resolve_continue_routing helper + GUT tests (META-01/05)
 - [x] 06-04-PLAN.md — Combat _finalize_run permadeath flow + RunSummaryScene + buff_starting_card_draw consumer + integration test (META-01/04/05/06)
-- [ ] 06-05-PLAN.md — Picker rewire to get_unlocked_pool (reward/shop/dungeon treasure loot, D-U-04) + buff_starting_relic consumer in DungeonScene._ready (D-B-03) + GUT tests (META-02/03/04)
+- [x] 06-05-PLAN.md — Picker rewire to get_unlocked_pool (reward/shop/dungeon treasure loot, D-U-04) + buff_starting_relic consumer in DungeonScene._ready (D-B-03) + GUT tests (META-02/03/04)
 
 ### Phase 7: UI Shell
 **Goal**: The outer game shell is complete — a main menu navigates to new/continued runs and the progression screen, and the meta-progression screen displays what has been unlocked and what is available to unlock.
@@ -190,6 +190,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 3. Enemy System and Dungeon | 0/6 | Not started | - |
 | 4. Economy and Relics | 0/9 | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
-| 6. Meta-Progression and Save/Load | 0/TBD | Not started | - |
+| 6. Meta-Progression and Save/Load | 5/5 | Complete   | 2026-05-19 |
 | 7. UI Shell | 0/TBD | Not started | - |
 | 8. Content and Polish | 0/TBD | Not started | - |
