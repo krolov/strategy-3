@@ -308,7 +308,7 @@ func _handle_card_click(card_data: CardData) -> void:
 	_set_state(State.CARD_RESOLVE)
 
 	## Resolve all effects on the card.
-	var context: Dictionary = {"caster": player_entity, "target": enemy_entity}
+	var context: Dictionary = {"caster": player_entity, "target": enemy_entity, "draw_fn": _draw_cards}
 	for effect in card_data.effects:
 		effect.apply(context)
 
