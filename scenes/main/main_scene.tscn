@@ -27,7 +27,7 @@ anchor_bottom = 0.5
 offset_left = -120.0
 offset_top = -60.0
 offset_right = 120.0
-offset_bottom = 60.0
+offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
@@ -46,7 +46,23 @@ custom_minimum_size = Vector2(0, 24)
 [node name="NewGameButton" type="Button" parent="UI/VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(240, 40)
-text = "New Game"
+text = "New Run"
 theme_override_font_sizes/font_size = 18
 
+[node name="ContinueButton" type="Button" parent="UI/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 40)
+text = "Continue"
+theme_override_font_sizes/font_size = 18
+
+[node name="ProgressionButton" type="Button" parent="UI/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 40)
+text = "Progression"
+theme_override_font_sizes/font_size = 18
+
+[node name="ConfirmationDialog" type="ConfirmationDialog" parent="UI"]
+
 [connection signal="pressed" from="UI/VBox/NewGameButton" to="." method="_on_new_game_pressed"]
+[connection signal="pressed" from="UI/VBox/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="UI/VBox/ProgressionButton" to="." method="_on_progression_pressed"]
