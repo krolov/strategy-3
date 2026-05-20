@@ -1,8 +1,9 @@
-[gd_resource type="Resource" load_steps=5 format=3 uid="uid://unlockcard07ph6"]
+[gd_resource type="Resource" load_steps=6 format=3 uid="uid://unlockcard07ph6"]
 
 [ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
 [ext_resource type="Script" path="res://scripts/resources/effects/weakness_effect.gd" id="2_weak"]
 [ext_resource type="Script" path="res://scripts/resources/effects/vulnerability_effect.gd" id="3_vuln"]
+[ext_resource type="Texture2D" path="res://data/cards/art/unlockable_card_07.png" id="4_art"]
 
 [sub_resource type="Resource" id="WeaknessEffect_1"]
 script = ExtResource("2_weak")
@@ -19,3 +20,4 @@ card_name = "Blind"
 cost = 1
 description = "Apply 1 Weak. Apply 1 Vulnerable."
 effects = Array[Resource]([SubResource("WeaknessEffect_1"), SubResource("VulnerabilityEffect_1")])
+art = ExtResource("4_art")

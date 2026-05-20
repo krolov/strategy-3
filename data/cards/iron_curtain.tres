@@ -1,8 +1,9 @@
-[gd_resource type="Resource" load_steps=5 format=3 uid="uid://card_iron_curtain_ph8"]
+[gd_resource type="Resource" load_steps=6 format=3 uid="uid://card_iron_curtain_ph8"]
 
 [ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
 [ext_resource type="Script" path="res://scripts/resources/effects/block_effect.gd" id="2_block"]
 [ext_resource type="Script" path="res://scripts/resources/effects/strength_effect.gd" id="3_strength"]
+[ext_resource type="Texture2D" path="res://data/cards/art/iron_curtain.png" id="4_art"]
 
 [sub_resource type="Resource" id="BlockEffect_1"]
 script = ExtResource("2_block")
@@ -19,3 +20,4 @@ card_name = "Iron Curtain"
 cost = 2
 description = "Gain 15 Block. Gain 1 Strength."
 effects = Array[Resource]([SubResource("BlockEffect_1"), SubResource("StrengthEffect_1")])
+art = ExtResource("4_art")

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" load_steps=5 format=3 uid="uid://card04ironwave"]
+[gd_resource type="Resource" load_steps=6 format=3 uid="uid://card04ironwave"]
 
 [ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
 [ext_resource type="Script" path="res://scripts/resources/effects/damage_effect.gd" id="2_damage"]
 [ext_resource type="Script" path="res://scripts/resources/effects/block_effect.gd" id="3_block"]
+[ext_resource type="Texture2D" path="res://data/cards/art/iron_wave.png" id="4_art"]
 
 [sub_resource type="Resource" id="DamageEffect_1"]
 script = ExtResource("2_damage")
@@ -19,3 +20,4 @@ card_name = "Iron Wave"
 cost = 1
 description = "Deal 4 damage. Gain 4 Block."
 effects = Array[Resource]([SubResource("DamageEffect_1"), SubResource("BlockEffect_1")])
+art = ExtResource("4_art")

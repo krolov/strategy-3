@@ -1,8 +1,9 @@
-[gd_resource type="Resource" load_steps=5 format=3 uid="uid://unlockcard05ph6"]
+[gd_resource type="Resource" load_steps=6 format=3 uid="uid://unlockcard05ph6"]
 
 [ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
 [ext_resource type="Script" path="res://scripts/resources/effects/damage_effect.gd" id="2_damage"]
 [ext_resource type="Script" path="res://scripts/resources/effects/weakness_effect.gd" id="3_weak"]
+[ext_resource type="Texture2D" path="res://data/cards/art/unlockable_card_05.png" id="4_art"]
 
 [sub_resource type="Resource" id="DamageEffect_1"]
 script = ExtResource("2_damage")
@@ -19,3 +20,4 @@ card_name = "Uppercut"
 cost = 2
 description = "Deal 13 damage. Apply 1 Weak."
 effects = Array[Resource]([SubResource("DamageEffect_1"), SubResource("WeaknessEffect_1")])
+art = ExtResource("4_art")
