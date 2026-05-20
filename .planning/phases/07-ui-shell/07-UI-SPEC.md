@@ -1,10 +1,11 @@
 ---
 phase: 7
 slug: ui-shell
-status: draft
+status: approved
 design_system: godot-builtin
 preset: none
 created: 2026-05-20
+reviewed_at: 2026-05-20
 ---
 
 # Phase 7 — UI Design Contract
