@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3 uid="uid://progression_scene_v1"]
+
+[ext_resource type="Script" path="res://scenes/progression/progression_scene.gd" id="1_progscript"]
+
+[node name="ProgressionScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_progscript")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.102, 0.102, 0.18, 1)
+
+[node name="HeaderHBox" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 48.0
+
+[node name="BackButton" type="Button" parent="HeaderHBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 32)
+text = "Back"
+
+[node name="HeaderSpacer" type="Control" parent="HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DfBalanceLabel" type="Label" parent="HeaderHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1)
+text = "Data Fragments: 0 df"
+
+[node name="TabsContainer" type="TabContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 56.0
+offset_right = -16.0
+offset_bottom = -16.0
+
+[node name="Cards" type="ScrollContainer" parent="TabsContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CardsVBox" type="VBoxContainer" parent="TabsContainer/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Relics" type="ScrollContainer" parent="TabsContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="RelicsVBox" type="VBoxContainer" parent="TabsContainer/Relics"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Buffs" type="ScrollContainer" parent="TabsContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BuffsVBox" type="VBoxContainer" parent="TabsContainer/Buffs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[connection signal="pressed" from="HeaderHBox/BackButton" to="." method="_on_back_pressed"]
