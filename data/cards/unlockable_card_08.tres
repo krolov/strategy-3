@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
 
-[ext_resource type="Script" path="res://scripts/resources/effects/damage_effect.gd" id="2_damage"]
+[ext_resource type="Script" path="res://scripts/resources/effects/block_effect.gd" id="2_block"]
 
-[sub_resource type="Resource" id="DamageEffect_1"]
-script = ExtResource("2_damage")
-amount = 1
+[sub_resource type="Resource" id="BlockEffect_1"]
+script = ExtResource("2_block")
+amount = 20
 
 [resource]
 script = ExtResource("1_carddata")
 id = "unlockable_card_08"
-card_name = "???"
-cost = 1
-description = "Locked — Phase 8 will populate."
-effects = Array[Resource]([SubResource("DamageEffect_1")])
+card_name = "Fortify"
+cost = 2
+description = "Gain 20 Block."
+effects = Array[Resource]([SubResource("BlockEffect_1")])

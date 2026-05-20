@@ -1,17 +1,21 @@
-[gd_resource type="Resource" load_steps=4 format=3 uid="uid://unlockcard03ph6"]
+[gd_resource type="Resource" load_steps=5 format=3 uid="uid://unlockcard03ph6"]
 
 [ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
-
 [ext_resource type="Script" path="res://scripts/resources/effects/damage_effect.gd" id="2_damage"]
+[ext_resource type="Script" path="res://scripts/resources/effects/vulnerability_effect.gd" id="3_vuln"]
 
 [sub_resource type="Resource" id="DamageEffect_1"]
 script = ExtResource("2_damage")
-amount = 1
+amount = 8
+
+[sub_resource type="Resource" id="VulnerabilityEffect_1"]
+script = ExtResource("3_vuln")
+amount = 2
 
 [resource]
 script = ExtResource("1_carddata")
 id = "unlockable_card_03"
-card_name = "???"
-cost = 1
-description = "Locked — Phase 8 will populate."
-effects = Array[Resource]([SubResource("DamageEffect_1")])
+card_name = "Bash"
+cost = 2
+description = "Deal 8 damage. Apply 2 Vulnerable."
+effects = Array[Resource]([SubResource("DamageEffect_1"), SubResource("VulnerabilityEffect_1")])
