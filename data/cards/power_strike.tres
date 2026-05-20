@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=4 format=3 uid="uid://card_power_strike_ph8"]
+
+[ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
+[ext_resource type="Script" path="res://scripts/resources/effects/damage_effect.gd" id="2_damage"]
+
+[sub_resource type="Resource" id="DamageEffect_1"]
+script = ExtResource("2_damage")
+amount = 20
+
+[resource]
+script = ExtResource("1_carddata")
+id = "power_strike"
+card_name = "Power Strike"
+cost = 3
+description = "Deal 20 damage."
+effects = Array[Resource]([SubResource("DamageEffect_1")])

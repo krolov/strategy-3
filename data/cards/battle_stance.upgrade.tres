@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=5 format=3 uid="uid://card_battle_stance_plus_ph8"]
+
+[ext_resource type="Script" path="res://scripts/resources/card_data.gd" id="1_carddata"]
+[ext_resource type="Script" path="res://scripts/resources/effects/strength_effect.gd" id="2_strength"]
+[ext_resource type="Script" path="res://scripts/resources/effects/block_effect.gd" id="3_block"]
+
+[sub_resource type="Resource" id="StrengthEffect_1"]
+script = ExtResource("2_strength")
+amount = 2
+
+[sub_resource type="Resource" id="BlockEffect_1"]
+script = ExtResource("3_block")
+amount = 5
+
+[resource]
+script = ExtResource("1_carddata")
+id = ""
+card_name = ""
+cost = -1
+description = "Gain 2 Strength. Gain 5 Block."
+effects = Array[Resource]([SubResource("StrengthEffect_1"), SubResource("BlockEffect_1")])
