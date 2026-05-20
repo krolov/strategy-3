@@ -167,9 +167,9 @@ Plans:
   3. The meta-progression screen displays all unlockable cards and relics grouped by unlock status (locked / unlocked), shows current meta currency balance, and allows purchasing available unlocks
 **Plans**: 4 plans
 Plans:
-- [ ] 07-01-PLAN.md — Wave 0 GUT test scaffolds: test_main_scene_new_run_flow.gd + test_progression_scene_filter.gd
-- [ ] 07-02-PLAN.md — Extend main_scene.tscn + main_scene.gd: ContinueButton, ProgressionButton, ConfirmationDialog (UI-01)
-- [ ] 07-03-PLAN.md — New progression_scene.tscn + progression_scene.gd: TabContainer + purchase rows + affordability (UI-05)
+- [x] 07-01-PLAN.md — Wave 0 GUT test scaffolds: test_main_scene_new_run_flow.gd + test_progression_scene_filter.gd
+- [x] 07-02-PLAN.md — Extend main_scene.tscn + main_scene.gd: ContinueButton, ProgressionButton, ConfirmationDialog (UI-01)
+- [x] 07-03-PLAN.md — New progression_scene.tscn + progression_scene.gd: TabContainer + purchase rows + affordability (UI-05)
 - [ ] 07-04-PLAN.md — Human verification: full menu flow + progression screen purchase loop
 **UI hint**: yes
 
