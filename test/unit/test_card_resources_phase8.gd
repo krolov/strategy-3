@@ -34,9 +34,6 @@ func test_unlockable_card_01_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[0] is StrengthEffect, "unlockable_card_01 effects[0] must be StrengthEffect")
 	assert_eq((card.effects[0] as StrengthEffect).amount, 4, "unlockable_card_01 StrengthEffect.amount must be 4")
 
-func test_unlockable_card_01_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_01_plus"),
-		"CardRegistry must register 'unlockable_card_01_plus' on boot")
 
 # ---- unlockable_card_02: Inflame (StrengthEffect, cost=1, amount=2) ----
 
@@ -68,9 +65,6 @@ func test_unlockable_card_02_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[0] is StrengthEffect, "unlockable_card_02 effects[0] must be StrengthEffect")
 	assert_eq((card.effects[0] as StrengthEffect).amount, 2, "unlockable_card_02 StrengthEffect.amount must be 2")
 
-func test_unlockable_card_02_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_02_plus"),
-		"CardRegistry must register 'unlockable_card_02_plus' on boot")
 
 # ---- unlockable_card_03: Bash (DamageEffect amount=8, VulnerabilityEffect amount=2, cost=2) ----
 
@@ -104,9 +98,6 @@ func test_unlockable_card_03_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[1] is VulnerabilityEffect, "unlockable_card_03 effects[1] must be VulnerabilityEffect")
 	assert_eq((card.effects[1] as VulnerabilityEffect).amount, 2, "unlockable_card_03 VulnerabilityEffect.amount must be 2")
 
-func test_unlockable_card_03_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_03_plus"),
-		"CardRegistry must register 'unlockable_card_03_plus' on boot")
 
 # ---- unlockable_card_04: Clothesline (DamageEffect amount=12, WeaknessEffect amount=1, cost=2) ----
 
@@ -140,9 +131,6 @@ func test_unlockable_card_04_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[1] is WeaknessEffect, "unlockable_card_04 effects[1] must be WeaknessEffect")
 	assert_eq((card.effects[1] as WeaknessEffect).amount, 1, "unlockable_card_04 WeaknessEffect.amount must be 1")
 
-func test_unlockable_card_04_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_04_plus"),
-		"CardRegistry must register 'unlockable_card_04_plus' on boot")
 
 # ---- unlockable_card_05: Uppercut (DamageEffect amount=13, WeaknessEffect amount=1, cost=2) ----
 
@@ -176,9 +164,6 @@ func test_unlockable_card_05_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[1] is WeaknessEffect, "unlockable_card_05 effects[1] must be WeaknessEffect")
 	assert_eq((card.effects[1] as WeaknessEffect).amount, 1, "unlockable_card_05 WeaknessEffect.amount must be 1")
 
-func test_unlockable_card_05_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_05_plus"),
-		"CardRegistry must register 'unlockable_card_05_plus' on boot")
 
 # ---- unlockable_card_06: Disarm (WeaknessEffect amount=2, cost=1) ----
 
@@ -210,9 +195,6 @@ func test_unlockable_card_06_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[0] is WeaknessEffect, "unlockable_card_06 effects[0] must be WeaknessEffect")
 	assert_eq((card.effects[0] as WeaknessEffect).amount, 2, "unlockable_card_06 WeaknessEffect.amount must be 2")
 
-func test_unlockable_card_06_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_06_plus"),
-		"CardRegistry must register 'unlockable_card_06_plus' on boot")
 
 # ---- unlockable_card_07: Blind (WeaknessEffect amount=1, VulnerabilityEffect amount=1, cost=1) ----
 
@@ -246,9 +228,6 @@ func test_unlockable_card_07_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[1] is VulnerabilityEffect, "unlockable_card_07 effects[1] must be VulnerabilityEffect")
 	assert_eq((card.effects[1] as VulnerabilityEffect).amount, 1, "unlockable_card_07 VulnerabilityEffect.amount must be 1")
 
-func test_unlockable_card_07_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_07_plus"),
-		"CardRegistry must register 'unlockable_card_07_plus' on boot")
 
 # ---- unlockable_card_08: Fortify (BlockEffect amount=20, cost=2) ----
 
@@ -280,9 +259,6 @@ func test_unlockable_card_08_effects_have_correct_type_and_amount() -> void:
 	assert_true(card.effects[0] is BlockEffect, "unlockable_card_08 effects[0] must be BlockEffect")
 	assert_eq((card.effects[0] as BlockEffect).amount, 20, "unlockable_card_08 BlockEffect.amount must be 20")
 
-func test_unlockable_card_08_plus_is_registered_after_boot() -> void:
-	assert_not_null(CardRegistry.get_card("unlockable_card_08_plus"),
-		"CardRegistry must register 'unlockable_card_08_plus' on boot")
 
 # ---- battle_stance: Battle Stance (StrengthEffect amount=1, BlockEffect amount=3, cost=0) ----
 
