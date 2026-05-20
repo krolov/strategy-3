@@ -187,8 +187,8 @@ Plans:
 - [x] 08-02-PLAN.md — Effect infrastructure: HealEffect + DrawEffect subclasses + combat_scene.gd draw_fn context patch
 - [x] 08-03-PLAN.md — Content authoring: 8 unlockable card stubs + 5 unlockable relic stubs populated with real designs
 - [x] 08-04-PLAN.md — New cards: 4 new .tres + 4 upgrade .tres + CardRegistry / MetaData / ProgressionScene extension (20 total cards)
-- [ ] 08-05-PLAN.md — Progression scene real names (D-D-01 resolved) + WR-01/WR-02 fixes
-- [ ] 08-06-PLAN.md — CardUI ArtRect → TextureRect null-safe swap for pixel art support
+- [x] 08-05-PLAN.md — Progression scene real names (D-D-01 resolved) + WR-01/WR-02 fixes
+- [x] 08-06-PLAN.md — CardUI ArtRect → TextureRect null-safe swap for pixel art support
 - [ ] 08-07-PLAN.md — Human verification: 3 consecutive full-run loops + deferred Phase 5 smokes (rest loop UAT, shop credit-block, deck viewer sync)
 
 ## Progress
