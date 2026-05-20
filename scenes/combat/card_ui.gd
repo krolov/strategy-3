@@ -31,7 +31,15 @@ func setup(data: CardData) -> void:
 	$NameLabel.text = data.card_name
 	$CostLabel.text = str(data.cost)
 	$DescLabel.text = data.description
-	# ArtRect: programmer-art placeholder — colored rect stays as-is until Phase 8
+	## Phase 8: Null-safe art display. ArtRect (ColorRect) is the fallback placeholder.
+	## ArtTextureRect (TextureRect) is shown only when art is assigned.
+	if data.art != null:
+		$ArtTextureRect.texture = data.art
+		$ArtTextureRect.visible = true
+		$ArtRect.visible = false
+	else:
+		$ArtTextureRect.visible = false
+		$ArtRect.visible = true
 
 ## Called by CombatScene when player has insufficient energy for this card (D-02).
 ## Flashes Warning color for 0.3s using bind_node() tween for safe cleanup.
