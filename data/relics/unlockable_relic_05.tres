@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_relic")
 id = "unlockable_relic_05"
-relic_name = "???"
-description = "Locked — Phase 8 will populate."
-trigger_signal = "combat_ended"
-effect_type = ""
-effect_value = 0
-placeholder_color = Color(0.4, 0.4, 0.4, 1)
+relic_name = "Energy Core"
+description = "Start each combat with 1 additional Energy."
+trigger_signal = "combat_started"
+effect_type = "add_energy"
+effect_value = 1
+placeholder_color = Color(0.2, 0.8, 0.6, 1)

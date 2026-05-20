@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_relic")
 id = "unlockable_relic_03"
-relic_name = "???"
-description = "Locked — Phase 8 will populate."
-trigger_signal = "combat_ended"
-effect_type = ""
-effect_value = 0
-placeholder_color = Color(0.4, 0.4, 0.4, 1)
+relic_name = "Bulwark Shield"
+description = "Start each combat with 8 Block."
+trigger_signal = "combat_started"
+effect_type = "add_block"
+effect_value = 8
+placeholder_color = Color(0.3, 0.5, 0.7, 1)
