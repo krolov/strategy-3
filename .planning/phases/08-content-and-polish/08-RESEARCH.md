@@ -465,27 +465,31 @@ Current suite: 250 tests / 32 scripts / 885 asserts — all green as of Phase 7 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should Phase 8 add HealEffect and DrawEffect?**
    - What we know: 20 unique cards is achievable with the 5 existing effect types. HealEffect is trivial to add. DrawEffect requires 1 line in combat_scene.gd + a new file.
    - What's unclear: Whether the game design benefits from a self-healing card (sustain archetype) or a cantrip card (draw 1 on attack). These are design decisions, not technical constraints.
    - Recommendation: Add HealEffect (trivially safe, opens a card archetype). Decide on DrawEffect based on whether the designer wants cantrip cards. Both are low-risk additions.
+   - **RESOLVED:** Both HealEffect and DrawEffect added. Plans 08-01/08-02 implement and test them. DrawEffect requires 1-line context patch to combat_scene.gd (included in Plan 08-02 Task 2).
 
 2. **Pixel art: per-card art or programmer art for v1 shipping?**
    - What we know: The CLAUDE.md states "Pixel art created by developer — tempo limited by drawing speed." The Phase 8 goal says "final pixel art." CARD-01 requires "final pixel art."
    - What's unclear: Whether the developer will have 20+ card art assets ready within this phase, or whether "final pixel art" can be deferred for some cards.
    - Recommendation: The binding constraint is stated in CLAUDE.md. Phase 8 plan should include art as a task but treat it as the critical path constraint. Cards without art still function (CardData.art is null-safe in the existing CardUI). The planner should note that CARD-01 criterion 1 requires "final pixel art" — so this is a gate, not optional.
+   - **RESOLVED:** Plan 08-06 wires CardUI to display art via TextureRect when CardData.art != null. Plan 08-07 Task 2 (human-action checkpoint) gates the developer creating all 20 PNGs. Plan 08-07 Task 3 assigns art= in .tres files. Art render verified in Smoke B of 08-07 Task 4.
 
 3. **How many additional new cards (beyond 8 stubs) are needed?**
    - What we know: 8 base + 8 unlockable stubs = 16 unique IDs. CARD-01 requires "at least 20 unique cards." Gap = 4 cards minimum.
    - Recommendation: Create 4 new .tres files with new IDs, register them in CardRegistry.UNLOCKABLE_CARD_IDS, and add their costs to MetaData.UNLOCK_CARD_COSTS. This brings total to 20 (minimum acceptable).
    - If aiming for 25 for buffer: 9 new cards beyond the 8 stubs.
+   - **RESOLVED:** 4 new cards created (battle_stance, dual_wield, power_strike, iron_curtain) in Plan 08-04 Task 1. Total = 20 unique cards (8 base + 12 unlockable). CARD-01 minimum satisfied.
 
 4. **What new `effect_type` strings (if any) do unlockable relics need?**
    - What we know: Current `effect_type` strings handled in RelicRegistry: `"add_block"`, `"add_strength"`, `"heal_hp"`, `"draw_extra"`, `"add_energy"`, `"add_credits"`, `"on_attack_add_weakness"`.
    - What's unclear: The 5 unlockable relic stubs have `effect_type = ""` — the designer must choose real effect types. If any new effect type strings are needed (e.g., `"add_vulnerability_on_attack"`), a new `match` arm must be added to RelicRegistry.
    - Recommendation: Design all 5 unlockable relics using the 7 already-implemented effect types to avoid requiring RelicRegistry changes.
+   - **RESOLVED:** All 5 unlockable relics authored using only the 7 existing effect_type strings (Plan 08-03 Task 2). No RelicRegistry changes required.
 
 ---
 
