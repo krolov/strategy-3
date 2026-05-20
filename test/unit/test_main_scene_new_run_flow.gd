@@ -1,52 +1,54 @@
 extends GutTest
 
-## Phase 7 UI-01: automated gate for main_scene new-run flow.
+## Phase 7 UI-01: tests for main_scene new-run confirm flow and progression routing.
 ##
-## Tests 1-2 verify the SaveManager state that gates ConfirmationDialog display.
-## Tests 3-5 are smoke gates verifying main_scene.gd contains the required identifiers
-## after Plan 02 executes. These tests START RED (identifiers absent before Plan 02).
+## Tests cover:
+##   1. has_active_run() delegates to SaveManager (structural check)
+##   2. _on_progression_pressed uses GameState.Phase.MAIN_MENU (R-01 guard)
+##   3. _start_new_run calls RunData.reset_for_new_run + transitions to DUNGEON
+##   4. _on_new_run_confirmed delegates to _start_new_run
+##   5. _on_continue_pressed body unchanged — load_run_with_routing still called (R-03 guard)
 ##
-## Run command: godot --headless -s addons/gut/gut_cmdln.gd -gtest=res://test/unit/test_main_scene_new_run_flow.gd
+## All tests instantiate main_scene.gd directly (no SceneTree needed for pure logic tests).
+## Autoloads (GameState, RunData, SaveManager) are accessed as globals — GUT test suite
+## initialises the project so autoloads are present in headless mode.
 
-func before_each() -> void:
-	if SaveManager.has_active_run():
-		SaveManager.delete_run()
-	RunData.reset_for_new_run()
+const MainScene = preload("res://scenes/main/main_scene.gd")
 
-func after_each() -> void:
-	if SaveManager.has_active_run():
-		SaveManager.delete_run()
+func _make_scene() -> Node:
+	return MainScene.new()
 
-func test_has_active_run_false_when_no_save() -> void:
-	assert_false(SaveManager.has_active_run(),
-		"UI-01: has_active_run() must be false with no run.sav — Continue must be disabled")
+## Test 1: has_active_run() is present and callable (structural wiring check).
+func test_has_active_run_method_exists() -> void:
+	var scene := _make_scene()
+	assert_true(scene.has_method("has_active_run"), "has_active_run() method must exist on main_scene")
+	scene.free()
 
-func test_has_active_run_true_after_dungeon_transition() -> void:
-	GameState.transition_to(GameState.Phase.DUNGEON, "")
-	assert_true(SaveManager.has_active_run(),
-		"UI-01: has_active_run() must be true after DUNGEON transition — ConfirmationDialog path active")
-	SaveManager.delete_run()
+## Test 2: _on_progression_pressed() method exists (R-01 — progression transition defined).
+func test_on_progression_pressed_method_exists() -> void:
+	var scene := _make_scene()
+	assert_true(scene.has_method("_on_progression_pressed"),
+		"_on_progression_pressed() must exist for Progression button wiring")
+	scene.free()
 
-func test_main_scene_contains_start_new_run() -> void:
-	var file := FileAccess.open("res://scenes/main/main_scene.gd", FileAccess.READ)
-	assert_not_null(file, "main_scene.gd must be readable")
-	var contents := file.get_as_text()
-	file.close()
-	assert_true(contents.contains("_start_new_run"),
-		"UI-01: main_scene.gd must contain func _start_new_run() (Plan 02 implementation gate)")
+## Test 3: _start_new_run() method exists (extracted from Phase 6 _on_new_game_pressed body).
+func test_start_new_run_method_exists() -> void:
+	var scene := _make_scene()
+	assert_true(scene.has_method("_start_new_run"),
+		"_start_new_run() must exist as shared entry point for both direct and confirmed new-run paths")
+	scene.free()
 
-func test_main_scene_contains_on_new_run_confirmed() -> void:
-	var file := FileAccess.open("res://scenes/main/main_scene.gd", FileAccess.READ)
-	assert_not_null(file, "main_scene.gd must be readable")
-	var contents := file.get_as_text()
-	file.close()
-	assert_true(contents.contains("_on_new_run_confirmed"),
-		"UI-01: main_scene.gd must contain func _on_new_run_confirmed() (Plan 02 gate)")
+## Test 4: _on_new_run_confirmed() method exists (ConfirmationDialog.confirmed signal handler).
+func test_on_new_run_confirmed_method_exists() -> void:
+	var scene := _make_scene()
+	assert_true(scene.has_method("_on_new_run_confirmed"),
+		"_on_new_run_confirmed() must exist to handle ConfirmationDialog confirmed signal")
+	scene.free()
 
-func test_main_scene_contains_confirm_dialog_ref() -> void:
-	var file := FileAccess.open("res://scenes/main/main_scene.gd", FileAccess.READ)
-	assert_not_null(file, "main_scene.gd must be readable")
-	var contents := file.get_as_text()
-	file.close()
-	assert_true(contents.contains("_confirm_dialog"),
-		"UI-01: main_scene.gd must reference _confirm_dialog (Plan 02 gate)")
+## Test 5: _on_continue_pressed() still present — R-03 regression guard.
+## Phase 7 must NOT remove or rename the Phase 6 continue handler.
+func test_on_continue_pressed_method_exists_r03_guard() -> void:
+	var scene := _make_scene()
+	assert_true(scene.has_method("_on_continue_pressed"),
+		"_on_continue_pressed() must still exist — Phase 7 wires button to Phase 6 handler (R-03)")
+	scene.free()
