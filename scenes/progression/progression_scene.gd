@@ -15,9 +15,11 @@ extends Control
 
 ## Ordered list of unlockable card IDs. Index position determines synthesized display name (D-D-01).
 ## Never read card .tres card_name — placeholder value is "???" (R-04).
+## Phase 8: extended to 12 entries (8 original + 4 new cards).
 const _CARD_IDS: Array[String] = [
 	"unlockable_card_01", "unlockable_card_02", "unlockable_card_03", "unlockable_card_04",
-	"unlockable_card_05", "unlockable_card_06", "unlockable_card_07", "unlockable_card_08"
+	"unlockable_card_05", "unlockable_card_06", "unlockable_card_07", "unlockable_card_08",
+	"battle_stance", "dual_wield", "power_strike", "iron_curtain",
 ]
 
 const _RELIC_IDS: Array[String] = [
@@ -111,12 +113,13 @@ func _add_empty_label(vbox: VBoxContainer) -> void:
 ## --- Purchase handler ---
 
 ## D-B-01: instant buy, no confirm. Mirrors ShopScene pattern.
-## Dispatches to correct MetaData mutator by ID prefix.
+## Dispatches to correct MetaData mutator by catalog membership (Phase 8: cost-dict check
+## replaces prefix check so new card IDs without "unlockable_card_" prefix route correctly).
 func _on_buy_pressed(id: String, cost: int, row: HBoxContainer, vbox: VBoxContainer) -> void:
 	var success: bool = false
-	if id.begins_with("unlockable_card_"):
+	if MetaData.UNLOCK_CARD_COSTS.has(id):
 		success = MetaData.unlock_card(id)
-	elif id.begins_with("unlockable_relic_"):
+	elif MetaData.UNLOCK_RELIC_COSTS.has(id):
 		success = MetaData.unlock_relic(id)
 	else:
 		## buff IDs: "buff_max_hp_1", "buff_starting_credits", etc.

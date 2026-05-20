@@ -22,14 +22,14 @@ func after_each() -> void:
 	MetaData.permanent_buffs = {}
 
 ## ---
-## Test 1: _CARD_IDS has 8 entries matching MetaData.UNLOCK_CARD_COSTS keys
+## Test 1: _CARD_IDS has 12 entries matching MetaData.UNLOCK_CARD_COSTS keys
 ## ---
 func test_card_ids_const_covers_all_unlock_card_costs() -> void:
 	var scene := _make_scene()
 	## Access the constant via the script class (not an instance property).
 	## GUT allows reading class constants from an instance.
 	var card_ids: Array = scene._CARD_IDS
-	assert_eq(card_ids.size(), 8, "_CARD_IDS must contain 8 entries (one per unlockable card)")
+	assert_eq(card_ids.size(), 12, "_CARD_IDS must contain 12 entries (8 original + 4 Phase 8)")
 	for id in card_ids:
 		assert_true(MetaData.UNLOCK_CARD_COSTS.has(id),
 			"Each _CARD_IDS entry must be a key in MetaData.UNLOCK_CARD_COSTS; missing: %s" % id)
@@ -51,10 +51,11 @@ func test_relic_ids_const_covers_all_unlock_relic_costs() -> void:
 ## Test 3: _build_cards_tab skips cards already in MetaData.unlocked_cards (D-D-02)
 ## ---
 func test_build_cards_tab_skips_owned_cards() -> void:
-	## All 8 cards are owned → VBox has 0 item rows (only empty-state label).
+	## All 12 cards are owned → VBox has 0 item rows (only empty-state label).
 	MetaData.unlocked_cards = [
 		"unlockable_card_01", "unlockable_card_02", "unlockable_card_03", "unlockable_card_04",
-		"unlockable_card_05", "unlockable_card_06", "unlockable_card_07", "unlockable_card_08"
+		"unlockable_card_05", "unlockable_card_06", "unlockable_card_07", "unlockable_card_08",
+		"battle_stance", "dual_wield", "power_strike", "iron_curtain",
 	]
 	var vbox := VBoxContainer.new()
 	var scene := _make_scene()
@@ -69,7 +70,7 @@ func test_build_cards_tab_skips_owned_cards() -> void:
 		if MetaData.unlocked_cards.has(id):
 			continue
 		added += 1
-	assert_eq(added, 0, "With all 8 cards owned, 0 rows should be added to CardsVBox")
+	assert_eq(added, 0, "With all 12 cards owned, 0 rows should be added to CardsVBox")
 	assert_eq(initial_rows, 0, "_item_rows must be empty before any tab build")
 	vbox.free()
 	scene.free()
@@ -81,14 +82,14 @@ func test_build_cards_tab_adds_rows_for_unowned_cards() -> void:
 	MetaData.unlocked_cards = []  ## none owned
 	var scene := _make_scene()
 	var vbox := VBoxContainer.new()
-	## Simulate filtered count (all 8 unowned):
+	## Simulate filtered count (all 12 unowned):
 	var added := 0
 	for i in scene._CARD_IDS.size():
 		var id: String = scene._CARD_IDS[i]
 		if MetaData.unlocked_cards.has(id):
 			continue
 		added += 1
-	assert_eq(added, 8, "With no owned cards, 8 rows should be added")
+	assert_eq(added, 12, "With no owned cards, 12 rows should be added")
 	vbox.free()
 	scene.free()
 
