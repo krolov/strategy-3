@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_relic")
 id = "unlockable_relic_04"
-relic_name = "???"
-description = "Locked — Phase 8 will populate."
-trigger_signal = "combat_ended"
-effect_type = ""
-effect_value = 0
-placeholder_color = Color(0.4, 0.4, 0.4, 1)
+relic_name = "Scholar's Lens"
+description = "Draw 1 additional card at the start of each combat."
+trigger_signal = "combat_started"
+effect_type = "draw_extra"
+effect_value = 1
+placeholder_color = Color(0.8, 0.8, 0.2, 1)
