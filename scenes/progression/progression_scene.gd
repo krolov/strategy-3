@@ -13,8 +13,8 @@ extends Control
 @onready var _relics_vbox: VBoxContainer = $TabsContainer/Relics/RelicsVBox
 @onready var _buffs_vbox: VBoxContainer = $TabsContainer/Buffs/BuffsVBox
 
-## Ordered list of unlockable card IDs. Index position determines synthesized display name (D-D-01).
-## Never read card .tres card_name — placeholder value is "???" (R-04).
+## Ordered list of unlockable card IDs. Index used as fallback label index (D-D-01).
+## Phase 8 D-D-01 resolved: real card_name read via CardRegistry.get_card(id) with fallback.
 ## Phase 8: extended to 12 entries (8 original + 4 new cards).
 const _CARD_IDS: Array[String] = [
 	"unlockable_card_01", "unlockable_card_02", "unlockable_card_03", "unlockable_card_04",
@@ -47,9 +47,14 @@ func _build_cards_tab() -> void:
 		var id: String = _CARD_IDS[i]
 		if MetaData.unlocked_cards.has(id):
 			continue  ## D-D-02: owned items do not appear in the list
-		var display_name := "Unlockable Card %d" % (i + 1)  ## D-D-01: synthesized; never "???"
+		## Phase 8 D-D-01 resolved: read real card_name from registry now that stubs are authored.
+		var card: CardData = CardRegistry.get_card(id)
+		var display_name: String = card.card_name \
+			if (card != null and card.card_name != "" and card.card_name != "???") \
+			else "Unlockable Card %d" % (i + 1)
 		_add_item_row(_cards_vbox, id, display_name, MetaData.UNLOCK_CARD_COSTS[id])
-	if _cards_vbox.get_child_count() == 0:
+	## WR-02 fix: use _item_rows filter (deferred-safe) instead of get_child_count().
+	if _item_rows.filter(func(e): return e["vbox"] == _cards_vbox).is_empty():
 		_add_empty_label(_cards_vbox)
 
 func _build_relics_tab() -> void:
@@ -57,9 +62,14 @@ func _build_relics_tab() -> void:
 		var id: String = _RELIC_IDS[i]
 		if MetaData.unlocked_relics.has(id):
 			continue
-		var display_name := "Unlockable Relic %d" % (i + 1)
+		## Phase 8: read real relic_name from registry now that stubs are authored.
+		var relic: RelicData = RelicRegistry.get_relic(id)
+		var display_name: String = relic.relic_name \
+			if (relic != null and relic.relic_name != "" and relic.relic_name != "???") \
+			else "Unlockable Relic %d" % (i + 1)
 		_add_item_row(_relics_vbox, id, display_name, MetaData.UNLOCK_RELIC_COSTS[id])
-	if _relics_vbox.get_child_count() == 0:
+	## WR-02 fix: use _item_rows filter (deferred-safe).
+	if _item_rows.filter(func(e): return e["vbox"] == _relics_vbox).is_empty():
 		_add_empty_label(_relics_vbox)
 
 func _build_buffs_tab() -> void:
@@ -130,7 +140,8 @@ func _on_buy_pressed(id: String, cost: int, row: HBoxContainer, vbox: VBoxContai
 
 	## Pitfall 3 guard: remove from _item_rows BEFORE queue_free so empty-state check uses
 	## array length not vbox.get_child_count() (queue_free is deferred — child not yet gone).
-	_item_rows = _item_rows.filter(func(e): return e["btn"] != row.get_child(2))
+	## WR-01 fix: use parent-row identity instead of fragile child-index get_child(2).
+	_item_rows = _item_rows.filter(func(e): return e["btn"].get_parent() != row)
 	row.queue_free()
 	_update_df_label()
 	_refresh_affordability()

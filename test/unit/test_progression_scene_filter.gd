@@ -94,29 +94,35 @@ func test_build_cards_tab_adds_rows_for_unowned_cards() -> void:
 	scene.free()
 
 ## ---
-## Test 5: Synthesized card names never show "???" (D-D-01, R-04)
+## Test 5: Card names read from CardRegistry are not placeholder "???" or empty (Phase 8 D-D-01)
+## Phase 8 D-D-01 resolved: card_name != "???" and card_name != "" are guaranteed by registry.
 ## ---
-func test_synthesized_card_names_are_not_placeholder() -> void:
+func test_card_names_read_from_registry_are_not_placeholder() -> void:
 	var scene := _make_scene()
-	for i in scene._CARD_IDS.size():
-		var display_name: String = "Unlockable Card %d" % (i + 1)
-		assert_false(display_name.contains("???"),
-			"Synthesized name must never contain placeholder '???'; got: %s" % display_name)
-		assert_true(display_name.begins_with("Unlockable Card"),
-			"Synthesized name must begin with 'Unlockable Card'; got: %s" % display_name)
+	for id in scene._CARD_IDS:
+		var card: CardData = CardRegistry.get_card(id)
+		if card == null:
+			continue  ## card not yet registered (pre-Wave 1 state is acceptable)
+		assert_ne(card.card_name, "???",
+			"CardRegistry.get_card('%s').card_name must not be placeholder '???'" % id)
+		assert_false(card.card_name.is_empty(),
+			"CardRegistry.get_card('%s').card_name must not be empty" % id)
 	scene.free()
 
 ## ---
-## Test 6: Synthesized relic names never show "???"
+## Test 6: Relic names read from RelicRegistry are not placeholder "???" (Phase 8)
+## Phase 8: relic_name != "???" and relic_name != "" are guaranteed by registry.
 ## ---
-func test_synthesized_relic_names_are_not_placeholder() -> void:
+func test_relic_names_read_from_registry_are_not_placeholder() -> void:
 	var scene := _make_scene()
-	for i in scene._RELIC_IDS.size():
-		var display_name: String = "Unlockable Relic %d" % (i + 1)
-		assert_false(display_name.contains("???"),
-			"Synthesized relic name must never contain '???'; got: %s" % display_name)
-		assert_true(display_name.begins_with("Unlockable Relic"),
-			"Synthesized relic name must begin with 'Unlockable Relic'; got: %s" % display_name)
+	for id in scene._RELIC_IDS:
+		var relic: RelicData = RelicRegistry.get_relic(id)
+		if relic == null:
+			continue
+		assert_ne(relic.relic_name, "???",
+			"RelicRegistry.get_relic('%s').relic_name must not be placeholder '???'" % id)
+		assert_false(relic.relic_name.is_empty(),
+			"RelicRegistry.get_relic('%s').relic_name must not be empty" % id)
 	scene.free()
 
 ## ---
