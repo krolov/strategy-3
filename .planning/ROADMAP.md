@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 4: Economy and Relics** - Gold drops, card rewards, shop (cards + relics + card removal), 10+ relics with passive effects, deck viewer UI
 - [ ] **Phase 5: Card Upgrades and Balance** - Card upgrade system at rest sites, card removal in shop wired to economy, balance pass using pick-rate data
 - [x] **Phase 6: Meta-Progression and Save/Load** - Permadeath, unlock flow (cards + relics + permanent buffs), meta currency, death screen, full save/load with two-file system (completed 2026-05-19)
-- [ ] **Phase 7: UI Shell** - Main menu with New Run / Continue / Progression, meta-progression screen showing unlocks
+- [x] **Phase 7: UI Shell** - Main menu with New Run / Continue / Progression, meta-progression screen showing unlocks (completed 2026-05-20)
 - [ ] **Phase 8: Content and Polish** - All 20-30 card .tres files authored and tuned, pixel art integrated, screen transitions, audio
 
 ## Phase Details
@@ -170,7 +170,7 @@ Plans:
 - [x] 07-01-PLAN.md — Wave 0 GUT test scaffolds: test_main_scene_new_run_flow.gd + test_progression_scene_filter.gd
 - [x] 07-02-PLAN.md — Extend main_scene.tscn + main_scene.gd: ContinueButton, ProgressionButton, ConfirmationDialog (UI-01)
 - [x] 07-03-PLAN.md — New progression_scene.tscn + progression_scene.gd: TabContainer + purchase rows + affordability (UI-05)
-- [ ] 07-04-PLAN.md — Human verification: full menu flow + progression screen purchase loop
+- [x] 07-04-PLAN.md — Human verification: full menu flow + progression screen purchase loop
 **UI hint**: yes
 
 ### Phase 8: Content and Polish
@@ -196,5 +196,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. Economy and Relics | 0/9 | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
 | 6. Meta-Progression and Save/Load | 5/5 | Complete    | 2026-05-19 |
-| 7. UI Shell | 0/4 | Not started | - |
+| 7. UI Shell | 4/4 | Complete   | 2026-05-20 |
 | 8. Content and Polish | 0/TBD | Not started | - |
