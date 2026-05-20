@@ -165,7 +165,12 @@ Plans:
   1. The main menu presents "New Run", "Continue" (greyed out when no active run.tres exists), and "Progression" buttons; each routes to the correct scene
   2. Starting a new run when run.tres exists prompts a confirmation before overwriting
   3. The meta-progression screen displays all unlockable cards and relics grouped by unlock status (locked / unlocked), shows current meta currency balance, and allows purchasing available unlocks
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+- [ ] 07-01-PLAN.md — Wave 0 GUT test scaffolds: test_main_scene_new_run_flow.gd + test_progression_scene_filter.gd
+- [ ] 07-02-PLAN.md — Extend main_scene.tscn + main_scene.gd: ContinueButton, ProgressionButton, ConfirmationDialog (UI-01)
+- [ ] 07-03-PLAN.md — New progression_scene.tscn + progression_scene.gd: TabContainer + purchase rows + affordability (UI-05)
+- [ ] 07-04-PLAN.md — Human verification: full menu flow + progression screen purchase loop
 **UI hint**: yes
 
 ### Phase 8: Content and Polish
@@ -191,5 +196,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. Economy and Relics | 0/9 | Not started | - |
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
 | 6. Meta-Progression and Save/Load | 5/5 | Complete    | 2026-05-19 |
-| 7. UI Shell | 0/TBD | Not started | - |
+| 7. UI Shell | 0/4 | Not started | - |
 | 8. Content and Polish | 0/TBD | Not started | - |
