@@ -181,7 +181,15 @@ Plans:
   1. At least 20 unique cards exist as .tres files with final pixel art, correct cost/effect values, and upgrade variants; all play correctly in combat without errors
   2. A full run (3 floors + final boss) can be completed from the main menu with no scene crashes, no save corruption, and no softlocks
   3. The game loop from new run to death (or victory) to death screen to meta menu to new run completes without errors in at least 3 consecutive test runs
-**Plans**: TBD
+**Plans**: 7 plans
+Plans:
+- [ ] 08-01-PLAN.md — Wave 0: GUT test scaffolds (test_card_resources_phase8.gd, test_unlockable_card_authored.gd, test_heal_effect.gd, test_draw_effect.gd — all RED)
+- [ ] 08-02-PLAN.md — Effect infrastructure: HealEffect + DrawEffect subclasses + combat_scene.gd draw_fn context patch
+- [ ] 08-03-PLAN.md — Content authoring: 8 unlockable card stubs + 5 unlockable relic stubs populated with real designs
+- [ ] 08-04-PLAN.md — New cards: 4 new .tres + 4 upgrade .tres + CardRegistry / MetaData / ProgressionScene extension (20 total cards)
+- [ ] 08-05-PLAN.md — Progression scene real names (D-D-01 resolved) + WR-01/WR-02 fixes
+- [ ] 08-06-PLAN.md — CardUI ArtRect → TextureRect null-safe swap for pixel art support
+- [ ] 08-07-PLAN.md — Human verification: 3 consecutive full-run loops + deferred Phase 5 smokes (rest loop UAT, shop credit-block, deck viewer sync)
 
 ## Progress
 
@@ -197,4 +205,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Card Upgrades and Balance | 0/TBD | Not started | - |
 | 6. Meta-Progression and Save/Load | 5/5 | Complete    | 2026-05-19 |
 | 7. UI Shell | 4/4 | Complete   | 2026-05-20 |
-| 8. Content and Polish | 0/TBD | Not started | - |
+| 8. Content and Polish | 0/7 | Not started | - |
