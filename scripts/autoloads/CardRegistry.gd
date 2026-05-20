@@ -20,6 +20,7 @@ const BASE_CARD_IDS: Array[String] = [
 const UNLOCKABLE_CARD_IDS: Array[String] = [
 	"unlockable_card_01", "unlockable_card_02", "unlockable_card_03", "unlockable_card_04",
 	"unlockable_card_05", "unlockable_card_06", "unlockable_card_07", "unlockable_card_08",
+	"battle_stance", "dual_wield", "power_strike", "iron_curtain",
 ]
 
 var _cards: Dictionary = {}  # id -> CardData
@@ -51,6 +52,19 @@ func _build_upgraded_variants() -> void:
 			push_warning("CardRegistry: failed to load overlay %s" % overlay_path)
 			continue
 		var upgraded: CardData = _build_upgraded_variant(_cards[base_id], overlay)
+		register_card(upgraded)
+	## Phase 8: also build upgrade variants for new unlockable cards that have .upgrade.tres files.
+	for uid in UNLOCKABLE_CARD_IDS:
+		var overlay_path: String = "res://data/cards/%s.upgrade.tres" % uid
+		if not ResourceLoader.exists(overlay_path):
+			continue
+		if not _cards.has(uid):
+			continue
+		var overlay: CardData = load(overlay_path) as CardData
+		if overlay == null:
+			push_warning("CardRegistry: failed to load overlay %s" % overlay_path)
+			continue
+		var upgraded: CardData = _build_upgraded_variant(_cards[uid], overlay)
 		register_card(upgraded)
 
 func _build_upgraded_variant(base: CardData, overlay: CardData) -> CardData:

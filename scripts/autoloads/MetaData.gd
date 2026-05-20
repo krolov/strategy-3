@@ -22,6 +22,10 @@ const UNLOCK_CARD_COSTS: Dictionary = {
 	"unlockable_card_06": 30,
 	"unlockable_card_07": 30,
 	"unlockable_card_08": 30,
+	"battle_stance": 30,
+	"dual_wield": 30,
+	"power_strike": 40,
+	"iron_curtain": 30,
 }
 
 const UNLOCK_RELIC_COSTS: Dictionary = {
